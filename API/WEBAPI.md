@@ -72,6 +72,32 @@ public class Startup
 }
 
 ```
+
+# Web API Method Return Types
+
+| Return Type                                | Use Case                                     | Status Code    | Notes                                                       |
+| ------------------------------------------ | -------------------------------------------- | -------------- | ----------------------------------------------------------- |
+| IActionResult                              | Multiple outcomes (OK, BadRequest, NotFound) | Any            | Most flexible, recommended                    |
+| ActionResult<T>                            | Return specific type OR status code          | Any            | Type-safe + flexible, recommended for data APIs  |
+| Task<IActionResult>                        | Async method with multiple outcomes          | Any            | Async version of IActionResult                     |
+| Task<ActionResult<T>>                      | Async method returning data OR status        | Any            | Best for async data APIs                           |
+| Concrete type (string, int, List<T>, User) | Simple API, always returns OK                | 200 OK         | Less flexible, auto-serializes to JSON           |
+| IEnumerable<T> / List<T>                   | Return list of items                         | 200 OK         | Always 200, auto-serializes                        |
+| void                                       | No return data                               | 204 No Content | Fixed status, no body                            |
+
+
+| Scenario                                | Return Type                                            |
+| --------------------------------------- | ------------------------------------------------------ |
+| Multiple outcomes (OK, Error, NotFound) | IActionResult or ActionResult<T>            |
+| Async with multiple outcomes            | Task<IActionResult> or Task<ActionResult<T>>  |
+| Simple data, always OK                  | Concrete type (List<T>, User)               |
+| Async simple data                       | Task<List<T>> or Task<User>                   |
+| No return data                          | void → 204 No Content                       |
+| Full HTTP control (headers, custom)     | HttpResponseMessage (old)                |
+| Modern clean code                       | IActionResult (recommended)                   |
+
+-----
+
 ## DI Scopes (Lifetimes)
 .NET provides 3 scopes
 
@@ -109,6 +135,9 @@ public class Startup
 
 
 ---
+
+<img width="1024" height="1536" alt="2323bgrt563cvc892323" src="https://github.com/user-attachments/assets/410b120a-99f9-452f-81cf-32d6207fee44" />
+
 # What is Middleware in Web API (.NET)?
 
 - Middleware is a software component or code block assembled into an application pipeline   to handle incoming HTTP requests and outgoing responses.
@@ -246,7 +275,7 @@ public class UserController : ControllerBase { }
 | Level        | Low-level, works on HttpContext stackoverflow+1             | High-level, works on MVC context                             |
 | Scope        | Runs for all requests (including non-MVC) stackoverflow+1   | Runs only for MVC controller actions                             |
 | MVC Context  | No access to ModelState, IActionResult stackoverflow        | Full access to MVC components                                 |
-| Registration | In Program.cs with UseXxx() c-sharpcorner                   | On controller/action or globally                                   |
+| Registration | In Program.cs with UseXxx()                    | On controller/action or globally                                   |
 | Use Case     | Cross-cutting: auth, CORS, logging, routing stackoverflow+1 | Action-specific: validation, result modification, authorization  |
 | Can Target   | All routes or specific routes                               | Single controller, action, or globally                           |
 | Access       | HttpContext only                                            | HttpContext, ModelState, IActionResult, ActionDescriptor         |
@@ -267,4 +296,181 @@ public class UserController : ControllerBase { }
 Key Difference in One Line
 -Authorization Middleware runs globally for all requests and checks permissions at the app level, while Authorization Filter runs only for MVC controller actions and checks permissions at the endpoint level
 
-  
+
+
+------
+
+#  Routing in web api
+
+- Routing is the process of matching an incoming HTTP request to a specific controller action.
+- It determines how URLs are mapped to controller actions in your API.
+
+## How Routing Works
+
+When a request comes in:
+- Routing middleware matches the URL to a defined route
+- Finds the controller and action method based on the route
+- Executes the matched action and returns the response
+
+### Types of Routing
+1. Convention-Based Routing (Global)
+Defined globally in Program.cs (.NET Core) or WebApiConfig.cs (.NET 4.8):
+
+.NET 6+ (Program.cs):
+
+```csharp
+builder.Services.AddRouting();
+var app = builder.Build();
+app.MapControllers(); // Default route: api/{controller}/{id}
+```
+
+.NET Core 3.1 (Startup.cs):
+
+```csharp
+public void Configure(IApplicationBuilder app)
+{
+    app.UseRouting();
+    app.UseEndpoints(endpoints =>
+    {
+        endpoints.MapControllers();
+    });
+}
+```
+.NET Framework 4.8 (WebApiConfig.cs):
+
+```csharp
+config.Routes.MapHttpRoute(
+    name: "DefaultApi",
+    routeTemplate: "api/{controller}/{id}",
+    defaults: new { id = RouteParameter.Optional }
+);
+```
+
+2. Attribute Routing (Fine-grained control)
+Defined directly on controller and action using attributes:
+
+```csharp
+[Route("api/[controller]")]  // Controller level
+public class UserController : ControllerBase
+{
+    [HttpGet]                    // GET /api/user
+    public IActionResult GetAll() { }
+
+    [HttpGet("{id}")]            // GET /api/user/123
+    public IActionResult GetById(int id) { }
+  }
+  ```
+
+## Can We Customize Routing?
+Yes, you can fully customize routing.
+
+
+Customization Examples
+1. Global Route with Action Name:
+
+```csharp
+// .NET 4.8 - WebApiConfig.cs
+config.Routes.MapHttpRoute(
+    name: "ActionApi",
+    routeTemplate: "api/{controller}/{action}/{id}",
+    defaults: new { id = RouteParameter.Optional }
+);
+```
+// Now URLs become: /api/users/GetById/123
+2. Controller-Level Routing:
+
+```csharp
+[RoutePrefix("v1/[controller]")]
+public class UserController : ApiController
+{
+    // GET: v1/user
+    public IHttpActionResult Get() { }
+}
+```
+3. Action-Level Custom Route:
+
+```csharp
+[Route("~/Notification/Email")]
+public IHttpActionResult SendEmail() { }
+```
+// URL: /Notification/Email (overrides RoutePrefix)
+4. Custom Route Template:
+
+```csharp
+config.Routes.MapHttpRoute(
+    name: "CustomRoute",
+    routeTemplate: "{region}/{controller}/{id}",
+    defaults: new { id = RouteParameter.Optional }
+);
+```
+// URL: /north/users/123
+
+
+# Route Constraints List
+Route constraints restrict how URL parameters are matched to action methods
+Syntax: {parameter:constraint}
+
+| Constraint | Description                                       | Example                                         |
+| ---------- | ------------------------------------------------- | ----------------------------------------------- |
+| alpha      | Matches uppercase or lowercase letters (a-z, A-Z) | {x:alpha}                          |
+| bool       | Matches a Boolean value (true/false)              | {x:bool}                           |
+| datetime   | Matches a DateTime value                          | {x:datetime}                       |
+| decimal    | Matches a decimal value                           | {x:decimal}                        |
+| double     | Matches a 64-bit floating-point value             | {x:double}                         |
+| float      | Matches a 32-bit floating-point value             | {x:float}                          |
+| guid       | Matches a GUID value                              | {x:guid}                           |
+| int        | Matches a 32-bit integer value                    | {x:int}                            |
+| long       | Matches a 64-bit integer value                    | {x:long}                           |
+| uuid       | Matches a UUID value                              | {x:uuid}                           |
+| int?       | Matches a nullable integer                        | {id:int?}                          |
+| length     | Matches string with specified length or range     | {x:length(6)} or {x:length(1,20)}  |
+| minlength  | Matches string with minimum length                | {x:minlength(10)}                  |
+| maxlength  | Matches string with maximum length                | {x:maxlength(10)}                  |
+| min        | Matches integer with minimum value                | {x:min(10)}                        |
+| max        | Matches integer with maximum value                | {x:max(10)}                        |
+| range      | Matches integer within a range                    | {x:range(10,50)}                   |
+| regex      | Matches a regular expression                      | {x:regex(^\\d{3})}                 |
+
+
+Examples
+Type Constraints:
+
+```csharp
+[HttpGet("{id:int}")]                    // Only matches integers
+public IActionResult GetById(int id) { }
+
+[HttpGet("{name:alpha}")]                // Only letters
+public IActionResult GetByName(string name) { }
+
+[HttpGet("{email:email}")]               // Valid email format
+public IActionResult GetByEmail(string email) { }
+
+```
+Range Constraints:
+
+```csharp
+[HttpGet("{age:int:min(0):max(150)}")]   // Age between 0-150
+public IActionResult GetByAge(int age) { }
+
+[HttpGet("{page:int:min(1)}/{pageSize:int:range(1,100)}")]
+public IActionResult GetPage(int page, int pageSize) { }
+
+```
+Length Constraints:
+
+```csharp
+[HttpGet("{code:length(6)}")]            // Exactly 6 characters
+public IActionResult GetByCode(string code) { }
+
+[HttpGet("{username:length(3,20)}")]     // 3-20 characters
+public IActionResult GetByUsername(string username) { }
+
+```
+Regex Constraint:
+
+```csharp
+[HttpGet("{phone:regex(^\d{3}-\d{3}-\d{4}$)}")]  // Phone format 123-456-7890
+public IActionResult GetByPhone(string phone) { }
+```
+
+
