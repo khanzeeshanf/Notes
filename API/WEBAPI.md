@@ -106,3 +106,165 @@ public class Startup
         Action Execution: Runs your custom business logic inside the Controller (e.g., calling services, querying databases).
         Result Execution: Converts the returned C# data or status codes (like Ok() or NotFound()) into a standard HTTP Response package.
         The Reverse Flow: Sends the completed response backward through the same middleware pipeline to be modified or logged before Kestrel delivers it to the client.
+
+
+---
+# What is Middleware in Web API (.NET)?
+
+- Middleware is a software component or code block assembled into an application pipeline   to handle incoming HTTP requests and outgoing responses.
+- Think of it as a series of specialized gates or an assembly line that every request
+  must pass through before it reaches your core logic, and then pass back through on its
+  way back to the client.
+
+* Every request goes through middleware components before reaching the controller, and responses go through them again on the way back
+
+```c#
+  // .NET 6+ Program.cs
+var app = builder.Build();
+app.UseAuthentication();  // Middleware 1
+app.UseAuthorization();   // Middleware 2
+app.UseRouting();         // Middleware 3
+app.MapControllers();     // Endpoint
+app.Run();
+```
+
+### Existing (Built-in) Middleware
+| Middleware          | Purpose                                           |
+| ------------------- | ------------------------------------------------- |
+| Authentication      | Adds authentication support      |
+| Authorization       | Secures application with permissions  |
+| Routing             | Routes requests to handlers        |
+| CORS                | Manages cross-origin requests      |
+| Session             | Adds user session support        |
+| StaticFiles         | Serves CSS, JS, images d           |
+| Diagnostics         | Handles exceptions/errors        |
+| ResponseCompression | Enables gzip compression            |
+| Logging             | Captures request/response logs       |
+| HSTS                | Adds security headers                |
+
+
+### we can create custom middleware
+Three ways to create custom middleware:
+1. Using Request Delegate (inline):
+```c#
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("Before request");
+    await next(); // call next middleware
+    Console.WriteLine("After request");
+});
+```
+2. Using Convention (class with InvokeAsync):
+```c#
+public class CustomMiddleware
+{
+    private readonly RequestDelegate _next;
+    
+    public CustomMiddleware(RequestDelegate next)
+    {
+        _next = next;
+    }
+    
+    public async Task InvokeAsync(HttpContext context)
+    {
+        // Before
+        await _next(context);
+        // After
+    }
+}
+
+// Register in Program.cs
+app.UseMiddleware<CustomMiddleware>();
+```
+3. Using IMiddleware Interface:
+```c#
+public class CustomMiddleware : IMiddleware
+{
+    public async Task InvokeAsync(HttpContext context, RequestDelegate next)
+    {
+        await next(context);
+    }
+}
+```
+
+# Middleware vs Filter
+
+### What is Filter?
+
+- Filter is a piece of code that runs at specific stages in the MVC request pipeline to execute custom logic
+- Filters are attributes that can be applied to actions, controllers, or globally to modify request handling.
+
+### Built-in Filters
+| Filter Type   | When It Runs                      | Purpose                           | Example                             |
+| ------------- | --------------------------------- | --------------------------------- | ----------------------------------- |
+| Authorization | First (before everything)         | Check if user can access          | [Authorize]                 |
+| Resource      | After routing, before action      | Caching, performance              | [ResponseCache]     |
+| Action        | Before & after action method runs | Validate model, modify parameters | Custom validation    |
+| Result        | Before & after action result      | Modify response                   | Custom header modification  |
+| Exception     | Catches unhandled exceptions      | Error handling                    | [HandleError]       |
+
+
+### How to Create Custom Filter
+- step 1 Implement the Filter Interfac like
+```c#
+using Microsoft.AspNetCore.Mvc.Filters;
+
+public class ExecutionTimeLoggerAttribute : Attribute, IActionFilter
+{
+    public void OnActionExecuting(ActionExecutingContext context)
+    {
+        // Runs BEFORE action method
+        Console.WriteLine("Before action");
+    }
+
+    public void OnActionExecuted(ActionExecutedContext context)
+    {
+        // Runs AFTER action method
+        Console.WriteLine("After action");
+    }
+}
+
+```
+-step 2 Apply the Filter
+
+Apply to a specific action:
+
+```csharp
+[ActionExecutionTimeLogger]
+[HttpGet]
+public IActionResult Get() { }
+```
+Apply to a controller:
+
+```csharp
+[CustomExceptionFilter]
+public class UserController : ControllerBase { }
+```
+
+| Aspect       | Middleware                                                  | Filter                                                                          |
+| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Level        | Low-level, works on HttpContext stackoverflow+1             | High-level, works on MVC context                             |
+| Scope        | Runs for all requests (including non-MVC) stackoverflow+1   | Runs only for MVC controller actions                             |
+| MVC Context  | No access to ModelState, IActionResult stackoverflow        | Full access to MVC components                                 |
+| Registration | In Program.cs with UseXxx() c-sharpcorner                   | On controller/action or globally                                   |
+| Use Case     | Cross-cutting: auth, CORS, logging, routing stackoverflow+1 | Action-specific: validation, result modification, authorization  |
+| Can Target   | All routes or specific routes                               | Single controller, action, or globally                           |
+| Access       | HttpContext only                                            | HttpContext, ModelState, IActionResult, ActionDescriptor         |
+
+
+### Use Middleware when:
+- You need to handle all requests (even non-MVC)
+- You only need HttpContext access (logging, auth, CORS)
+- You want cross-cutting concerns at app level
+
+### Use Filter when:
+- You need MVC-specific details (ModelState, IActionResult)
+- You want to apply to specific actions/controllers
+- You need to modify action results or model validation
+- Runs only for MVC controller actions
+
+### Authorization Middleware vs Authorization Filter
+Key Difference in One Line
+-Authorization Middleware runs globally for all requests and checks permissions at the app level, while Authorization Filter runs only for MVC controller actions and checks permissions at the endpoint level
+
+  
