@@ -25,6 +25,8 @@ REST is an architectural style that uses stateless communication, resource-based
 - Stateless: each request contains all information needed
 - Client-server architecture with clear separation
 - Scalable and flexible
+- Uniform interface- resource driven
+- Code on demand : can return code if needed
 
 ## What is RESTful?
 RESTful describes an API that follows REST architectural principles
@@ -49,7 +51,8 @@ REST is still the workhorse of the internet, the current state of APIs features 
 
 
 
-<img width="1149" height="1369" alt="ChatGPT Image Jun 2, 2026, 12_14_33 AM" src="https://github.com/user-attachments/assets/29a45a44-0cd2-42fa-862e-2b63213a366a" />
+<img width="1024" height="1536" alt="14fb25d0-0e1f-4d39-8ec3-d158546acf45" src="https://github.com/user-attachments/assets/2d857188-417b-4854-b79a-7e37a519c7ce" />
+
 
 # HTTP Verbs (Methods)
 
@@ -294,3 +297,40 @@ DELETE /api/users/123
 ```
 
 ---
+
+<img width="1024" height="1536" alt="402d5983-f99f-4bac-91aa-f61cf37595b4" src="https://github.com/user-attachments/assets/dd674065-3c24-4bde-bb98-97d8c95e06f4" />
+
+
+# API Headers
+
+      * An API header is a key-value pair sent as part of an HTTP request or response to carry metadata about the message, the client, the server, the body format, caching, authentication, and behavior rules.
+      * A header is written as a case-insensitive name followed by a colon and a value, for example Content-Type: application/json
+
+Headers are commonly grouped into general headers, request headers, response headers, and entity or representation-related headers.
+| Header                               | Direction        | Purpose                                                                                    |
+| ------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------ |
+| Authorization                        | Request          | Sends credentials, often a Bearer token, so the API can authenticate the caller.           |
+| Content-Type                         | Request/Response | Describes the media type of the body, such as application/json.                            |
+| Accept                               | Request          | Tells the server which response media types the client can handle, such as JSON or XML.dev               |
+| Host                                 | Request          | Identifies the target host and optional port for the request.                                      |
+| Accept-Language                      | Request          | Indicates the preferred response language.techdocs.broadcom                                              |
+| Accept-Encoding                      | Request          | Indicates whether the client can accept compressed responses such as gzip.techdocs.broadcom              |
+| Cache-Control                        | Request/Response | Defines caching rules such as no-cache or max-age=3600.                                             |
+| Set-Cookie                           | Response         | Instructs the client to store a cookie                                                              |
+| If-None-Match                        | Request          | Sends an ETag to support cache validation and efficient re-fetching.                   |
+| If-Match                             | Request          | Enforces optimistic concurrency, so updates happen only when the expected ETag matches|
+| Idempotency-Key or X-Idempotency-Key | Request          | Prevents duplicate processing for retryable operations such as payments or order creation.   |
+| X-Trace-Id                           | Request          | Helps correlate logs and traces across distributed services.developer.flutterwave                        |
+
+
+
+## Important header patterns for interviews
+* Authorization : one of the most common API headers because APIs often require tokens or credentials on every request
+* Content negotiation : Accept and Content-Type are often confused but serve different purposes. Content-Type describes the format of the body being sent, while Accept describes the format the client wants back
+                        if a client sends JSON, it usually sets Content-Type: application/json; if it expects JSON in response, it often sets Accept: application/json.
+
+* Idempotency and retries : For retryable create operations, clients can send an Idempotency-Key so the server can detect repeated attempts and return the original result instead of executing the action again
+* Caching and performance : Headers such as Cache-Control, ETag, If-None-Match, and Last-Modified are central to scalable API design because they reduce bandwidth and unnecessary recomputation
+* Concurrency control : If-Match with ETags is a strong interview topic because it supports optimistic concurrency control.
+* Custom headers : Teams often introduce headers like X-Request-Id, X-Tenant-Id, or X-Feature-Flag for observability or routing. These can be useful, but they should be standardized carefully because uncontrolled custom headers create hidden coupling between clients, gateways, and backend services.
+  
