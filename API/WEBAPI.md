@@ -1,4 +1,6 @@
 # What is Web API in .NET
+<img width="1024" height="1536" alt="1231231312" src="https://github.com/user-attachments/assets/1a83706f-0d3d-4d57-a4fd-f8ce7fa54dd6" />
+
 
   - ASP.NET Web API is a framework for building HTTP-based services (REST APIs) that return data like JSON or XML instead of HTML views.
 
@@ -85,5 +87,22 @@ public class Startup
 
 - You can force .NET to reuse a single instance of a controller by explicitly registering it as a Singleton in your
     <i>builder.Services.AddSingleton<UserController>();</i>
-- 
 
+# Lifecycle of an API request
+
+* Server (Kestrel) : The built-in web server (Kestrel) receives the raw request and converts it into an internal HttpContext object.
+      -->
+* Middleware Pipeline : The request passes through a sequential chain of middleware components (configured in Program.cs)
+        Exception Handling Middleware: Sets up a global safety net to catch any unhandled errors during the request.
+        HTTPS Redirection Middleware: Forcibly redirects any unsafe HTTP requests to secure HTTPS URLs.
+        Routing Middleware: Analyzes the incoming URL to match it with a specific Controller and Action method.
+        CORS Middleware: Validates whether the external domain making the request has permission to access your API.
+        Authentication Middleware: Validates identity tokens (like JWTs) to verify who the user is.
+        Authorization Middleware: Checks the verified user's roles or policies to determine what they are allowed to do.
+ --->
+* Filter & MVC: 
+        Model Binding: Automatically maps incoming JSON, form data, or query strings into C# objects/parameters.
+        Action Filters: Executes custom code immediately before or after your controller method runs (often used for request validation).
+        Action Execution: Runs your custom business logic inside the Controller (e.g., calling services, querying databases).
+        Result Execution: Converts the returned C# data or status codes (like Ok() or NotFound()) into a standard HTTP Response package.
+        The Reverse Flow: Sends the completed response backward through the same middleware pipeline to be modified or logged before Kestrel delivers it to the client.
