@@ -474,6 +474,7 @@ public IActionResult GetByPhone(string phone) { }
 ```
 
 
+<img width="1024" height="1536" alt="23ewrdfsg453236557" src="https://github.com/user-attachments/assets/f7224d86-9e13-4c1c-98f5-54a07c364c0a" />
 
 
 # AutoMapper in Web API?
@@ -768,3 +769,109 @@ Server Response Headers
 
     
 -----------------------
+
+
+# What is API Versioning?
+
+    API versioning is the practice of assigning distinct identifiers to different iterations of an API so clients can target a specific version and continue working even as the API evolves.
+
+Without versioning, every change you make is a potential breaking change for existing clients. With versioning, you can introduce v2 with new behavior while v1 continues to work exactly as before.
+
+## API Versioning Strategies
+1. URI Path Versioning (Most Popular)
+Include version in the URL path:
+
+        https://api.yoursite.com/api/v1/users
+        https://api.yoursite.com/api/v2/users
+
+2. Query Parameter Versioning  
+Include version as query string:
+
+        https://api.yoursite.com/api/users?api-version=1
+        https://api.yoursite.com/api/users?api-version=2
+  
+3. Header Versioning
+Include version in custom header:
+        
+        GET /api/users HTTP/1.1
+        Host: api.yoursite.com
+        Api-Version: 1
+
+### How to Do API Versioning in ASP.NET Core Web API
+Step 1: Install NuGet Package
+       
+        dotnet add package Microsoft.AspNetCore.Mvc.Versioning
+Configure in Program.cs
+```
+// Add API Versioning
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);  // Default v1
+    options.AssumeDefaultVersionWhenUnspecified = true;  // Use v1 if not specified
+    options.ReportApiVersions = true;  // Add "api-supported-versions" header
+    options.ApiVersionReader = ApiVersionReader.Combine(
+        new UrlSegmentApiVersionReader(),  // URL: /api/v1/users
+        new QueryStringApiVersionReader()  // Query: ?api-version=1
+    );
+});
+```
+Create Versioned Controllers
+```csharp
+[ApiController]
+[Route("api/[controller]")]
+[ApiVersion("1.0")]  // Version 1
+public class UsersControllerV1 : ControllerBase
+{
+    [HttpGet]
+    public IActionResult GetUsers()
+    {
+        return Ok(new List<string> { "John", "Jane" });
+    }
+}
+
+[ApiController]
+[Route("api/[controller]")]
+[ApiVersion("2.0")]  // Version 2
+[Route("api/v{version:apiVersion}/[controller]")]  // Include version in URL
+public class UsersControllerV2 : ControllerBase
+{
+    [HttpGet]
+    public IActionResult GetUsers()
+    {
+        // Different response structure
+        return Ok(new { 
+            Users = new List<string> { "John", "Jane" },
+            TotalCount = 2
+        });
+    }
+}
+
+```
+Alternative: Single Controller with Multiple Versions
+```csharp
+[ApiController]
+[Route("api/v{version:apiVersion}/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
+public class UsersController : ControllerBase
+{
+    [HttpGet]
+    [MapToApiVersion("1.0")]
+    public IActionResult GetUsersV1()
+    {
+        return Ok(new List<string> { "John", "Jane" });
+    }
+
+    [HttpGet]
+    [MapToApiVersion("2.0")]
+    public IActionResult GetUsersV2()
+    {
+        return Ok(new { 
+            Users = new List<string> { "John", "Jane" },
+            TotalCount = 2
+        });
+    }
+}
+
+```
+
