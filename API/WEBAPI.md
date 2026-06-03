@@ -874,4 +874,112 @@ public class UsersController : ControllerBase
 }
 
 ```
+### Error Handling
+
+Error handling in a Web API is all about predictability. When something goes wrong, your API shouldn’t just crash or return a generic, scary "500 Internal Server Error" page. Instead, it should return a structured, meaningful response that helps the client understand what went wrong and how to fix it.
+
+## The Global Error Handling Pattern (Middleware)
+This ensures that any unhandled exception anywhere in your application is caught, logged, and formatted uniformly.
+
+        public class GlobalExceptionHandler : IExceptionHandler
+
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+
+
+## Using Proper HTTP Status Codes & Problem Details
+To return standardized client-side errors (like 404 Not Found or 400 Bad Request), use the built-in Problem() or ValidationProblem() results provided by the ControllerBase class.
+
+## Automatic Model Validation Errors (400 Bad Request)
+ASP.NET Core automatically validates data annotations (like [Required] or [EmailAddress]) on your Request DTOs. If validation fails, it automatically breaks the request pipeline and returns a structured 400 Bad Request Problem Details JSON response.
+
+---
+# Logging in a Web API
+
+Logging in a Web API is your system's black box recorder. When an application crashes, slows down, or behaves weirdly in production, logs are often your only way to figure out what happened.
+
+## The Core Concept: Structured Logging
+-Traditional logging just writes plain text to a file (e.g., "User 42 logged in at 10:00 AM"). If you have millions of logs, searching through plain text is a nightmare.
+
+-Modern Web APIs use Structured Logging. Instead of a flat string, logs are treated as key-value pairs (usually serialized as JSON). This allows log aggregators to index the properties, letting you instantly search for logs where UserId == 42.
+
+## Logging your Web API data to Azure Application Insights
+
+Step 1: Create the Application Insights Resource in Azure
+  
+                Once deployed, open the resource and copy the Connection String from the top-right of the Overview dashboard.
+
+Step 2: Install the NuGet Packag
+
+                dotnet add package Microsoft.ApplicationInsights.AspNetCore
+
+Step 3: Configure the Connection String
+
+      Paste your Azure connection string safely inside your appsettings.json file.
+
+Step 4: Enable Application Insights in Program.cs
+
+```
+// 🚀 Register Application Insights Telemetry
+builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
+```
+Step 5: Start Logging
+
+You don't need to learn a new syntax. Continue using the standard .NET ILogger pattern. The SDK intercepts these messages and sends them to the cloud automatically.
+
+```
+catch (Exception ex)
+        {
+            // This unhandled error automatically lands in App Insights 'exceptions' table
+            _logger.LogError(ex, "Failed processing order for Customer: {CustomerId}", request.CustomerId);
+            return StatusCode(500, "Processing failure.");
+        }
+```
+
+# Controller class
+
+In ASP.NET Core, a Controller is the backbone of your application's entry point. It is a class responsible for handling incoming HTTP requests, processing them (often by interacting with services or databases), and returning an HTTP response back to the client.
+```
+Historically (in older .NET Framework days), MVC and Web API used entirely different base classes (Controller vs ApiController). In modern ASP.NET Core, they have been unified into the same framework, but they are used differently based on what the client expects to receive.\
+```
+
+```ControllerBase``` is the parent. In ASP.NET Core, ControllerBase is the base class that sits at the very top of the hierarchy, and ```Controller``` inherits directly from it.
+
+ControllerBas : ```Ok(), BadRequest(), NotFound(), CreatedAtAction(), Problem().```
+
+Controller : ```View(), PartialView(), ViewBag, and ViewData.```
+
+```
+[ApiController]
+[Route("api/[controller]")]
+// Inheriting from 'ControllerBase' is optimized for pure data endpoints
+public class UsersController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult GetUsers()
+    {
+        var activeUsers = _service.GetUsers();
+        
+        // Automatically serializes the list of users into a raw JSON array 
+        // with a 200 OK status code.
+        return Ok(activeUsers); 
+    }
+}
+```
+
+```
+// Inheriting from 'Controller' gives access to the View() method
+public class HomesController : Controller
+{
+    [HttpGet]
+    public IActionResult Index()
+    {
+        var activeUsers = _service.GetUsers();
+        
+        // Looks for a file named Index.cshtml inside the Views/Home folder
+        // Compiles the HTML with the user data and returns a web page.
+        return View(activeUsers); 
+    }
+}
+```
 
