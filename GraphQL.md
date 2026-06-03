@@ -1,6 +1,8 @@
 # 1. What is GraphQL?
 
       GraphQL is an open-source query language for APIs and a server-side runtime that lets clients request exactly the data they need — nothing more, nothing less
+<img width="1408" height="768" alt="q4takrq4takrq4ta" src="https://github.com/user-attachments/assets/67714bb8-7311-44e6-b358-4b71b867f4b9" />
+<img width="1024" height="1536" alt="ChatGPT Image Jun 3, 2026, 01_52_53 PM" src="https://github.com/user-attachments/assets/37dc4ff0-56f5-4746-8f8a-cc637df308c2" />
 
 # Main Components of GraphQL
 
