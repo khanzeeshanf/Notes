@@ -711,6 +711,7 @@ example
       Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Expires=Wed, 03 Jun 2026 07:41:00 GMT
 
 ----------
+<img width="1024" height="1536" alt="dqweqwr23eweqwr" src="https://github.com/user-attachments/assets/9883bfc0-133a-42c4-821f-566dd64b6043" />
 
 # What is CORS?
     CORS (Cross-Origin Resource Sharing) is a browser security mechanism that restricts web pages from making requests to domains other than the one that served the page.
@@ -983,3 +984,52 @@ public class HomesController : Controller
 }
 ```
 
+# Stateless API to Stateful
+
+- Yes, you can convert a stateless API to a stateful one, but in the world of Web APIs, you usually want to avoid this unless you have a very specific use case.
+
+= By default, HTTP is a stateless protocol. To make an API stateful, the server must remember who the client is and what they did in previous requests.
+
+## Approach A : How to Convert a Stateless API to Stateful
+Using Server-Side Sessions (The Traditional Way)
+You can enable HTTP Sessions. The server stores data in its memory and hands a SessionID cookie to the client. On subsequent requests, the client sends the cookie back, and the server looks up their data.
+
+## Approach B: Moving from HTTP to WebSockets (SignalR)
+
+If you need true statefulness (like a live chat, a multiplayer game, or a real-time financial dashboard), standard HTTP endpoints aren't great. Instead, you convert the endpoint into a WebSocket connection using SignalR in .NET.
+
+With WebSockets, the connection stays open indefinitely, and the server keeps a live, stateful track of that specific client connection
+
+## Approach C: External State (The Hybrid Approach)
+Instead of holding state in the Web API's application memory, you save the state to a fast, external database like Redis (an in-memory data structure store) or a traditional SQL database using a unique client token.
+
+Why Making an API Stateful Can Be Dangerous
+1. The Scaling Nightmare (The Biggest Issue)
+Stateless: If your API gets hit with millions of requests, you can easily spin up 10 identical copies of your API server behind a load balancer. It doesn't matter which server handles a request because none of them hold internal memory.
+
+Stateful: If Server A holds User 1's session data in its local memory, and the load balancer sends User 1's next request to Server B... Server B has no idea who they are. Your application breaks unless you implement complex "sticky sessions" or a centralized state cache (like Redis).
+
+
+2. Memory Bloat
+If you have 100,000 active users and you store shopping carts, user profiles, or multi-step form data in the server's RAM, your server will quickly run out of memory and cras
+
+
+3. Server Restarts Lose Everything
+If you store state in the server's local memory and deploy a code update (or the server crashes and restarts), every single active user loses their state and gets logged out or has their progress wiped.
+
+
+# ASYNC in API
+
+      async doesn’t make the database query faster, and it doesn’t stop the request from waiting. Instead, it changes what the server thread does while that waiting happens.
+
+## Visualizing the Thread Architecture
+    Your Web API has a limited pool of worker threads. When an API is synchronous, long-running I/O operations (like database queries, reading a file, or calling a third-party API) tie up those threads.
+### Without Async (Synchronous Blocking)
+Request 1 arrives $\rightarrow$ Thread A takes it $\rightarrow$ Thread A requests data from Database $\rightarrow$ Thread A freezes (Blocks).Request 2 arrives $\rightarrow$ Thread B takes it $\rightarrow$ Thread B requests data $\rightarrow$ Thread B freezes.If 200 people hit your API at the exact same millisecond, your server runs out of available threads. New users get a 503 Service Unavailable or a timeout error, even though your server's CPU usage is sitting at 1%!
+
+### With Async (Non-Blocking)
+
+Request 1 arrives $\rightarrow$ Thread A takes it $\rightarrow$ Thread A requests data from Database $\rightarrow$ Thread A yields and returns to the thread pool.Thread A is now free to handle Request 2, Request 3, or Request 40!When the database finishes processing Request 1, the server grabs whatever thread is currently free (it could be Thread A, Thread B, or Thread C) to package the data and send it back to the client.
+
+
+    By using async/await, a server with only 20 threads can easily handle thousands of simultaneous users, because no thread is ever allowed to sit idle doing "nothing" while waiting for external data.
