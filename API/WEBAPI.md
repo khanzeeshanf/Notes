@@ -474,3 +474,144 @@ public IActionResult GetByPhone(string phone) { }
 ```
 
 
+
+
+# AutoMapper in Web API?
+
+AutoMapper is an object-to-object mapping library that automatically converts one object type to another, eliminating manual property-by-property mapping.
+
+### Common Use Case in Web API
+Mapping Domain Entities to DTOs
+
+```csharp
+// Entity (Database Model)
+public class User
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+}
+
+// DTO (API Response)
+public class UserDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+}
+
+// Manual mapping (without AutoMapper)
+var userDto = new UserDto
+{
+    Id = user.Id,
+    Name = user.Name,
+};
+
+// AutoMapper (with AutoMapper)
+var userDto = _mapper.Map<UserDto>(user);
+```
+
+How to use
+
+```
+Install-Package AutoMapper.Extensions.Microsoft.DependencyInjection
+```
+
+Create Profile
+
+What is Profile?
+Profile is a class that inherits from AutoMapper.Profile and contains all your mapping configurations.
+It's where you define source-to-destination mappings using CreateMap
+
+      dotnet add package AutoMapper
+      
+```csharp
+public class AutoMapperProfile : Profile
+{
+    public AutoMapperProfile()
+    {
+        CreateMap<User, UserDto>();           // Entity → DTO
+        CreateMap<UserDto, User>();           // DTO → Entity
+    }
+}
+```
+Register in DI
+
+```csharp
+builder.Services.AddAutoMapper(typeof(AutoMapperProfile));
+```
+
+ Inject & Use in Controller
+
+ Custom Mapping
+When property names don't match:
+
+```csharp
+public class AutoMapperProfile : Profile
+{
+    public AutoMapperProfile()
+    {
+        CreateMap<User, UserDto>()
+            .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.Name))
+            .ForMember(dest => dest.Active, opt => opt.MapFrom(src => src.IsActive));
+    }
+}
+```
+------
+# What is Model Binder?
+Model Binder is a mechanism that automatically maps HTTP request data to action method parameters or model properties
+
+- ASP.NET Core has a built-in DefaultModelBinder that handles most scenarios automatically:
+  - Converts string values to int, bool, DateTime, etc. automatically
+  - Populates complex objects property by property
+  - Works with arrays, collections, and dictionaries
+
+```csharp
+// Client sends: POST /api/users { "name": "John", "email": "john@email.com" }
+
+// Controller action
+[HttpPost]
+public IActionResult Create(User user)  // ← Model binder creates User object
+{
+    // user.Name = "John"
+    // user.Email = "john@email.com"
+    // All automatically done by Model Binder!
+}
+```
+
+you can create custom model binders
+A real-life custom model binder example is when a third-party API sends nonstandard values like Yes/No for booleans, but your controller wants a strongly typed bool
+
+      GET /api/orders?isPriority=Yes
+
+```csharp
+public class YesNoBooleanModelBinder : IModelBinder
+{
+    public Task BindModelAsync(ModelBindingContext bindingContext)
+    {
+        var value = bindingContext.ValueProvider
+            .GetValue(bindingContext.ModelName)
+            .FirstValue;
+
+        if (string.Equals(value, "Yes", StringComparison.OrdinalIgnoreCase))
+        {
+            bindingContext.Result = ModelBindingResult.Success(true);
+        }
+        else if (string.Equals(value, "No", StringComparison.OrdinalIgnoreCase))
+        {
+            bindingContext.Result = ModelBindingResult.Success(false);
+        }
+        else
+        {
+            bindingContext.ModelState.AddModelError(
+                bindingContext.ModelName,
+                "Value must be Yes or No.");
+        }
+
+        return Task.CompletedTask;
+    }
+}
+```
+At interview level, the key idea is that a custom model binder is useful when input normalization belongs at the framework boundary, not inside controller business logic. That keeps controllers thin, improves reusability across endpoints, and centralizes parsing rules for legacy clients, composite identifiers, or domain-specific value objects.
+
+A strong answer also mentions when not to use one: if simple validation or transformation can be handled with DTOs, converters, or action filters, a custom binder may be overengineering. Use a custom binder when request-to-model translation itself is the core problem.
+
+
