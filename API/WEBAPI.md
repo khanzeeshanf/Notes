@@ -615,3 +615,156 @@ At interview level, the key idea is that a custom model binder is useful when in
 A strong answer also mentions when not to use one: if simple validation or transformation can be handled with DTOs, converters, or action filters, a custom binder may be overengineering. Use a custom binder when request-to-model translation itself is the core problem.
 
 
+---
+# Cookies in Web API
+Cookies are small pieces of data that a server sends in an HTTP response, which the client (browser) stores and returns on subsequent requests
+
+How Cookies Work
+```text
+Browser → POST /login { "username": "john", "password": "secret" }
+Server → 200 OK + Set-Cookie: sessionId=abc123; HttpOnly; Secure
+         
+Browser → GET /api/profile (automatically includes Cookie: sessionId=abc123)
+Server → 200 OK { "name": "John", "email": "john@email.com" }
+```
+Key Cookie Attributes
+| Attribute | Purpose                                         | Security              |
+| --------- | ----------------------------------------------- | --------------------- |
+| HttpOnly  | Cannot be accessed by JavaScript (prevents XSS) | ✅ High                |
+| Secure    | Only sent over HTTPS                            | ✅ High                |
+| SameSite  | Controls cross-site request behavior            | ✅ High                |
+| Expires   | When cookie expires (datetime)                  | Session vs persistent |
+| Path      | Which URL paths can access the cookie           | Limited scope         |
+| Domain    | Which domain can access the cookie              | Subdomain control     |
+
+SameSite Values
+| Value  | Behavior                                       | Use Case          |
+| ------ | ---------------------------------------------- | ----------------- |
+| Strict | Cookie never sent on cross-site requests       | Maximum security  |
+| Lax    | Cookie sent on top-level navigations (default) | Balanced security |
+| None   | Cookie sent on all requests (requires Secure)  | Cross-site APIs   |
+
+
+Setting Cookies in Web API
+ASP.NET Core (.NET 6+)
+```csharp
+// Set cookie in response
+[HttpPost("login")]
+public IActionResult Login(LoginModel model)
+{
+    var options = new CookieOptions
+    {
+        HttpOnly = true,
+        Secure = true,
+        SameSite = SameSiteMode.Lax,
+        Expires = DateTime.UtcNow.AddHours(1)
+    };
+    
+    Response.Cookies.Append("sessionId", "abc123", options);
+    return Ok();
+}
+```
+
+Reading Cookies in Web API
+```csharp
+// Get cookie from request
+[HttpGet("profile")]
+public IActionResult GetProfile()
+{
+    var sessionId = Request.Cookies["sessionId"];
+    
+    if (string.IsNullOrEmpty(sessionId))
+        return Unauthorized();
+    
+    // Use session to get user data
+    return Ok(new { Name = "John" });
+}
+```
+Deleting Cookies
+```csharp
+[HttpPost("logout")]
+public IActionResult Logout()
+{
+    Response.Cookies.Delete("sessionId");
+    return Ok();
+}
+```
+Security Best Practices
+- Always use HttpOnly for authentication cookies (prevents JavaScript access)
+- Always use Secure in production (HTTPS only)
+- Use SameSite=Lax or Strict to prevent CSRF attacks
+- Set short expiration for sensitive operations
+- Never store sensitive data in cookies (they're visible to client
+
+
+      HTTP/1.1 200 OK
+      Set-Cookie: sessionId=abc123; Secure
+      HTTP/1.1 200 OK
+      Set-Cookie: sessionId=abc123; HttpOnly
+      // With HttpOnly (protected)
+      console.log(document.cookie);  // 👈 Cookie hidden! Output: "" (empty)
+
+example
+
+      HTTP/2 200 OK
+      Set-Cookie: sessionId=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Expires=Wed, 03 Jun 2026 07:41:00 GMT
+
+----------
+
+# What is CORS?
+    CORS (Cross-Origin Resource Sharing) is a browser security mechanism that restricts web pages from making requests to domains other than the one that served the page.
+
+By default, browsers enforce the Same-Origin Policy - a website at example.com cannot make API calls to api.another-site.com without explicit permission
+
+## Why CORS Exists
+- CORS protects users from malicious sites:
+- Prevents evil.com from reading your banking data at bank.com
+- Prevents unauthorized cross-site data access
+- Server must explicitly allow cross-origin requests via headers
+
+## How to Fix CORS in Web API
+⚠️ IMPORTANT: Fix CORS on Backend, NOT Frontend
+The correct way to fix CORS is on the server side, not by changing frontend code.
+
+### ASP.NET Core Web API
+Add CORS Service in Program.cs
+```
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowMultipleOrigins", policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:3000",
+            "https://myapp.com",
+            "https://www.myapp.com"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+});
+```
+⚠️ Never use AllowAnyOrigin() in production!
+        
+        options.AddPolicy("AllowAll", policy =>
+### Production CORS Headers (Specific Domain)
+Request from Browser
+       
+        GET /api/users HTTP/1.1
+        Host: api.yoursite.com
+        Origin: https://xyz.com
+
+Server Response Headers
+
+        HTTP/1.1 200 OK
+        Access-Control-Allow-Origin: https://xyz.com
+        Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+        Access-Control-Allow-Headers: Content-Type, Authorization
+        Access-Control-Allow-Credentials: true
+        Access-Control-Max-Age: 86400
+        Vary: Origin
+        Content-Type: application/json
+
+
+    
+-----------------------
