@@ -503,4 +503,215 @@ But:
 - Don’t over-index write-heavy tables; every index slows DML.
 
 
+--------------------------------------
 
+## What is a JOIN and its types
+
+A JOIN combines rows from two tables based on a related column (usually a key).
+
+Main logical JOIN types:
+
+**INNER JOIN** – rows where keys match in both tables.
+
+**LEFT JOIN (LEFT OUTER)** – all rows from left table + matching rows from right; non‑matches from right are NULL.
+
+**RIGHT JOIN (RIGHT OUTER)** – all rows from right + matching rows from left.
+
+**FULL OUTER JOIN** – all rows from both tables; NULL where there is no match.
+
+**CROSS JOIN** – Cartesian product (all combinations).
+
+**SELF JOIN** – table joined to itself.
+
+```sql
+SELECT o.OrderId, c.CustomerName, o.OrderDate
+FROM dbo.Orders o
+INNER JOIN dbo.Customers c
+    ON o.CustomerId = c.CustomerId;
+```
+
+## What to consider to improve performance of a stored procedure
+
+* **Check the execution plan**
+
+      - Ensure key queries are using appropriate indexes.
+
+      - Avoid full table scans on large tables when possible.
+
+* **Avoid RBAR (row‑by‑row) logic**
+
+      Replace cursors/loops with set‑based operations.
+
+**Use proper indexes and parameters**
+
+      Index columns used in JOIN, WHERE, ORDER BY.
+
+      Avoid non‑sargable predicates like WHERE YEAR(DateCol) = 2024.
+
+**Minimize temp objects and overfetching**
+
+      Avoid SELECT *; return only needed columns.
+
+      Use temp tables/table variables wisely, not everywhere.
+
+**Parameter sniffing and recompiles (SQL Server)**
+
+      Be aware of parameter sniffing; sometimes use OPTION (RECOMPILE) or local variables to handle skewed data.
+
+**Set NOCOUNT ON**
+
+      Avoid extra “X rows affected” messages inside procedures:
+
+```sql
+CREATE PROCEDURE dbo.usp_GetTopCustomersByAmount
+    @StartDate DATE,
+    @EndDate   DATE,
+    @TopN      INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH OrderAgg AS
+    (
+        SELECT
+            o.CustomerId,
+            TotalAmount = SUM(o.Amount)
+        FROM dbo.Orders AS o
+        WHERE 
+            o.OrderDate >= @StartDate
+            AND o.OrderDate < DATEADD(DAY, 1, @EndDate)
+        GROUP BY o.CustomerId
+    )
+    SELECT TOP (@TopN)
+        oa.CustomerId,
+        oa.TotalAmount
+    FROM OrderAgg AS oa
+    ORDER BY oa.TotalAmount DESC;
+END;
+GO
+```
+Why this procedure is “optimized”
+If an interviewer asks, you can point out:
+
+Uses SET NOCOUNT ON
+
+Avoids extra “N rows affected” messages, reducing network chatter for high‑volume calls.
+
+Sargable date filter
+
+OrderDate >= @StartDate AND OrderDate < DATEADD(DAY, 1, @EndDate)
+
+No function on OrderDate itself, so the optimizer can use the index on (CustomerId, OrderDate) efficiently.
+
+Selective aggregation, no SELECT *
+
+Only necessary columns are selected: CustomerId, Amount.
+
+Aggregate in a CTE, then apply TOP (@TopN) with ORDER BY to limit rows returned.
+
+Appropriate index
+
+Nonclustered index on (CustomerId, OrderDate) INCLUDE (Amount) supports:
+
+Filtering by date range.
+
+Grouping by CustomerId.
+
+Reading Amount directly from the index (covering index), avoiding extra lookups.
+
+Parameterization and reuse
+
+Parameters @StartDate, @EndDate, @TopN allow plan reuse and flexibility.
+
+You could explain it to an interviewer as:
+
+“This procedure filters by a date range with a sargable predicate, aggregates amounts by customer, and then returns only the top N. An index on (CustomerId, OrderDate) including Amount lets SQL Server satisfy the query largely from the index, minimizing scans and lookups. I also use SET NOCOUNT ON and avoid SELECT * to reduce overhead.”
+
+
+--------------------------
+
+## What is CHAR, VARCHAR, NCHAR?
+These are character data types:
+
+**CHAR(n)**
+Fixed length.
+
+Always stores exactly n characters, padding with spaces if needed.
+
+Good for values with constant length (e.g., fixed codes).
+
+**VARCHAR(n)**
+
+Variable length.
+
+Stores only the characters used (up to n).
+
+Good for general text where length varies (names, emails, etc.).
+
+**NCHAR(n) (and related NVARCHAR)**
+
+Like CHAR, but Unicode (supports multiple languages).
+
+Fixed length, 2 bytes per character (more space).
+
+Use when you need multilingual or special characters.
+
+Common practice:
+
+Use VARCHAR for normal English/ASCII.
+
+Use NVARCHAR / NCHAR for multilingual/Unicode data.
+
+## What is IDENTITY?
+
+In SQL Server, an IDENTITY column is an auto‑incrementing numeric column.
+
+DB automatically generates a value when a row is inserted.
+
+You specify seed (starting value) and increment (step).
+
+```
+CREATE TABLE dbo.Customers
+(
+    CustomerId INT IDENTITY(1,1) PRIMARY KEY,  -- starts at 1, increments by 1
+    CustomerName VARCHAR(100) NOT NULL,
+    Email VARCHAR(200) NULL
+);
+```
+
+When you insert:
+```
+INSERT INTO dbo.Customers (CustomerName, Email)
+VALUES ('Ali Ahmed', 'ali@example.com');
+```
+CustomerId is automatically assigned.
+
+
+
+##One transaction example (SQL syntax)
+
+**Example: transfer amount between two accounts as one atomic transaction.**
+
+```sql
+BEGIN TRANSACTION;
+
+BEGIN TRY
+    UPDATE dbo.Accounts
+    SET Balance = Balance - 100
+    WHERE AccountId = 1;
+
+    UPDATE dbo.Accounts
+    SET Balance = Balance + 100
+    WHERE AccountId = 2;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    ROLLBACK TRANSACTION;
+
+    -- Optionally log error:
+    SELECT
+        ERROR_NUMBER()   AS ErrorNumber,
+        ERROR_MESSAGE()  AS ErrorMessage;
+END CATCH;
+```
