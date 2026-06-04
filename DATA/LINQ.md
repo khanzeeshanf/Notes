@@ -1,5 +1,7 @@
 # What is LINQ?
 LINQ (Language Integrated Query) is a feature in .NET that lets you query data (collections, DB, XML, etc.) using C# syntax similar to SQL, with type safety and IntelliSense.
+<img width="1024" height="1536" alt="LINQ" src="https://github.com/user-attachments/assets/da1ec251-29a1-4f14-b8eb-2fb212769291" />
+
 
 - A uniform way to filter, sort, project, join, group data.
 
