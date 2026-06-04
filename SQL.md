@@ -1,5 +1,7 @@
 # DATA BASE
 
+<img width="1024" height="1536" alt="bb1094da-e5c6-4345-9033-f87c10eddcbc" src="https://github.com/user-attachments/assets/7f8ce6f5-dfee-4e79-86b2-6a36de931fe6" />
+
 A database is an organized collection of data stored in a computer system, managed by a database management system (DBMS). 
 It lets multiple users and applications store, retrieve, update, and secure data efficiently, often using languages like SQL'
 
@@ -227,7 +229,8 @@ Uses:
 In SQL Server, “magic table” is an informal term people use for the special virtual tables available inside DML triggers: inserted and deleted
 
 
-<img width="1024" height="1536" alt="qwerwr24" src="https://github.com/user-attachments/assets/486c66f4-0f32-454c-b457-579c06ecb9ce" />
+
+<img width="1024" height="1536" alt="sasewwef" src="https://github.com/user-attachments/assets/72d93e2c-2774-4c90-9d20-db0809fdd28a" />
 
 ## what is CTE
 
