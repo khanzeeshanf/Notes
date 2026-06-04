@@ -226,3 +226,281 @@ Uses:
 ## What is Magic Table
 In SQL Server, “magic table” is an informal term people use for the special virtual tables available inside DML triggers: inserted and deleted
 
+
+## what is CTE
+
+       A CTE (Common Table Expression) is a named, temporary result set defined with WITH that exists only for the duration of a single statement.
+
+```
+WITH HighSalaryEmployees AS (
+    SELECT EmployeeId, Name, Salary
+    FROM dbo.Employees
+    WHERE Salary > 100000
+)
+SELECT *
+FROM HighSalaryEmployees
+ORDER BY Salary DESC;
+```
+
+## Temp tables
+
+      Temporary tables are real tables stored in tempdb, used for intermediate data.
+## Types in SQL Server:
+
+### Local temp table: #TempName
+
+      Visible only in current session/connection.
+
+CREATE TABLE #TopCustomers (
+    CustomerId INT,
+    TotalAmount DECIMAL(18,2)
+);
+```
+INSERT INTO #TopCustomers (CustomerId, TotalAmount)
+SELECT CustomerId, SUM(Amount)
+FROM dbo.Orders
+GROUP BY CustomerId
+HAVING SUM(Amount) > 10000;
+
+SELECT * FROM #TopCustomers;
+```
+### Global temp table: ##TempName
+
+Visible to all sessions until last session using it disconnects.
+
+```
+CREATE TABLE ##GlobalCache (...);
+```
+## Table variable
+
+A table variable is a variable of type TABLE that holds rows temporarily.
+
+- Declared with DECLARE @t TABLE (...).
+- Scope: current batch / stored procedure.
+- Good for small to medium result sets; limited indexing/statistics
+
+DECLARE @TopCustomers TABLE (
+    CustomerId INT PRIMARY KEY,
+    TotalAmount DECIMAL(18,2)
+);
+```
+INSERT INTO @TopCustomers (CustomerId, TotalAmount)
+SELECT CustomerId, SUM(Amount)
+FROM dbo.Orders
+GROUP BY CustomerId
+HAVING SUM(Amount) > 10000;
+
+SELECT * FROM @TopCustomers;
+```
+
+### Can we create a view on a temp table?
+      no, not in a useful way.
+
+### when to use Table variable ,CTE and local temp table??
+- **CTE**: single statement, read-only “subquery with a name”.
+
+- **Table variable**: small, within one batch/proc, no complex indexing.
+
+- **Local temp table**: bigger data, reuse across multiple queries, indexing, complex processing.
+```
+table variable can be queried multiple times within its scope.
+
+A CTE can also be referenced multiple times, but only within a single statement, and it is logically re-evaluated on each reference.
+
+A table variable (and temp table) behaves more like a real table: materialized once, and you can reuse it across multiple statements in the batch/proc
+```
+
+
+## RANK, DENSE_RANK, ROW_NUMBER
+
+       These are window functions that assign numbers to rows based on ordering
+
+```sql
+SELECT
+    EmployeeName,
+    SalesAmount,
+    RANK()       OVER (ORDER BY SalesAmount DESC) AS RankVal,
+    DENSE_RANK() OVER (ORDER BY SalesAmount DESC) AS DenseRankVal,
+    ROW_NUMBER() OVER (ORDER BY SalesAmount DESC) AS RowNumVal
+FROM dbo.Sales
+ORDER BY SalesAmount DESC;
+```
+
+| EmployeeName | SalesAmount | RankVal | DenseRankVal | RowNumVal |
+| ------------ | ----------- | ------- | ------------ | --------- |
+| Ibrahim      | 3000        | 1       | 1            | 1         |
+| Shez         | 3000        | 1       | 1            | 2         |
+| Yusuf        | 2000        | 3       | 2            | 3         |
+| Zeeshan      | 1000        | 4       | 3            | 4         |
+
+
+## Functions: UDF/SDF, table-valued, scalar-valued
+
+- S**calar-valued function (SVF)** – returns a single value (int, varchar, etc.).
+
+- **Table-valued function (TVF)** – returns a table.
+
+- **Inline TVF** – single SELECT as body; performance similar to views.
+
+- **Multi-statement TVF** – uses internal table variable, can be more flexible but heavier.
+
+
+```sql
+CREATE FUNCTION dbo.fnGetAnnualSalary (@MonthlySalary DECIMAL(18,2))
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    RETURN @MonthlySalary * 12;
+END;
+GO
+
+SELECT Name, dbo.fnGetAnnualSalary(MonthlySalary) AS AnnualSalary
+FROM dbo.Employees;
+```
+## What is a stored procedure (SP)
+A stored procedure is a precompiled block of T‑SQL code stored in the database.
+- Can have input/output parameters.
+- Can contain multiple statements, transactions, error handling.
+- Typically used to perform actions (insert/update/delete, business logic).
+
+```sql
+CREATE PROCEDURE dbo.usp_InsertOrder
+    @CustomerId INT,
+    @Amount     DECIMAL(18,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Orders (CustomerId, Amount, OrderDate)
+    VALUES (@CustomerId, @Amount, GETDATE());
+END;
+GO
+
+EXEC dbo.usp_InsertOrder @CustomerId = 5, @Amount = 250.00;
+```
+## SP vs Function
+| Aspect           | Stored Procedure (SP)                     | Function (UDF)                                                   |
+| ---------------- | ----------------------------------------- | ---------------------------------------------------------------- |
+| Return type      | 0 or more result sets, output parameters  | Must return a value (scalar or table)                            |
+| Usage in queries | Cannot be used directly in SELECT         | Can be used in SELECT, WHERE, JOIN (with care)                   |
+| Side effects     | Can modify data (DML) and call procedures | Generally not allowed to modify data (except some special cases) |
+| Transactions     | Can start/commit/rollback transactions    | No explicit transaction control inside UDF                       |
+| Error handling   | Can use TRY...CATCH with full flexibility | More restricted                                                  |
+| Intended use     | Operations / workflows                    | Computations or reusable query logic                             |
+
+
+## What is an index?
+An index is a data structure that lets the database find rows much faster than scanning the whole table, usually implemented as a B‑tree on one or more columns
+
+            Analogy: like an index in a book – instead of reading every page, you jump directly to the page number for a given topic.
+### Key points:
+
+- Speeds up SELECT (especially with WHERE, JOIN, ORDER BY, GROUP BY).
+- Costs extra writes (every INSERT/UPDATE/DELETE must update indexes) and storage.
+- Needs to be designed based on query patterns, not just all columns.
+
+### index types
+
+- Clustered index
+- Nonclustered index
+- Unique index
+- Composite (multi-column) index
+- (Optionally) Filtered / Columnstore etc. if asked deeper.
+
+
+### Clustered index
+- Defines the physical order of rows in the table.
+
+- The table is the clustered index (B‑tree whose leaf pages contain the actual data rows).
+
+- One per table (because you can only sort the data one way).
+
+- Typically on the primary key.
+
+```sql
+CREATE CLUSTERED INDEX IX_Orders_OrderId
+ON dbo.Orders (OrderId);
+```
+
+If the primary key was created as clustered when defining the table, you often don’t create this manually
+
+----------
+
+### 2) Nonclustered index
+- Separate B‑tree structure from the table.
+
+- Leaf nodes store key + pointer to the row (cluster key or row ID).
+
+- You can have many nonclustered indexes per table.
+
+- Great for speeding up WHERE, JOIN, ORDER BY, GROUP BY on non-PK columns.
+
+Syntax:
+
+```sql
+CREATE NONCLUSTERED INDEX IX_Orders_CustomerId
+ON dbo.Orders (CustomerId);
+```
+
+### 3) Unique index
+- Enforces uniqueness of values in one or more columns.
+
+- Automatically created for PRIMARY KEY and UNIQUE constraints.
+
+- Can be clustered or nonclustered.
+
+```sql
+CREATE UNIQUE NONCLUSTERED INDEX IX_Customers_Email
+ON dbo.Customers (Email);
+```
+This ensures no two customers share the same email.
+
+### 4) Composite (multi-column) index
+
+- Index on multiple columns, e.g. (CustomerId, OrderDate).
+
+- Very useful when queries commonly filter on, or order by, those columns together.
+
+- Follows left‑prefix rule: index on (A, B) helps WHERE A = ... and WHERE A = ... AND B = ..., but not WHERE B = ... alone.
+
+```sql
+CREATE NONCLUSTERED INDEX IX_Orders_Customer_OrderDate
+ON dbo.Orders (CustomerId, OrderDate);
+```
+Now this helps for:
+```
+SELECT *
+FROM dbo.Orders
+WHERE CustomerId = @cid
+ORDER BY OrderDate DESC;
+```
+
+### 5) Filtered / partial index (SQL Server)
+- Nonclustered index on a subset of rows using a WHERE predicate.
+
+- Saves space and maintenance, great when queries hit only a specific slice of data (e.g., active orders).
+
+Syntax:
+
+```sql
+CREATE NONCLUSTERED INDEX IX_Orders_Completed
+ON dbo.Orders (OrderStatus)
+WHERE OrderStatus = 'Completed';
+```
+
+### When and where to use indexes (quick mental model)
+Indexes are most effective on columns used in:
+- WHERE conditions with good selectivity (e.g., Email, CustomerId).
+
+- JOIN conditions (foreign key columns).
+
+- ORDER BY / GROUP BY for sorting/aggregation.
+
+But:
+
+- Don’t index low-selectivity columns (e.g., boolean IsActive) unless combined with something else or in a filtered index.
+
+- Don’t over-index write-heavy tables; every index slows DML.
+
+
+
