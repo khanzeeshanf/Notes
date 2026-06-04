@@ -227,6 +227,8 @@ Uses:
 In SQL Server, “magic table” is an informal term people use for the special virtual tables available inside DML triggers: inserted and deleted
 
 
+<img width="1024" height="1536" alt="qwerwr24" src="https://github.com/user-attachments/assets/486c66f4-0f32-454c-b457-579c06ecb9ce" />
+
 ## what is CTE
 
        A CTE (Common Table Expression) is a named, temporary result set defined with WITH that exists only for the duration of a single statement.
