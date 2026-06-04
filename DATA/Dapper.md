@@ -157,4 +157,17 @@ Imagine you are hired to build a new microservice that interacts with a 15-year-
 
 **Why Dapper Wins:** Dapper doesn't care about database design or relationships. As long as you can write a SQL query that returns columns matching your C# property names (using AS aliases if necessary), Dapper will map it perfectly. It completely decouples your application code from the messy database structure.
 
+### How do you prevent SQL Injection attacks in Dapper?
+
+Always use Parameterized Queries by passing an anonymous object or a class instance into Dapper's parameter argument. Never use string interpolation ($"") or concatenation to build SQL strings with user inputs.
+
+```c#
+// DO NOT DO THIS (Vulnerable to SQL Injection):
+var sql = $"SELECT * FROM Users WHERE Email = '{userInput}'";
+var user = connection.QueryFirstOrDefault<User>(sql);
+
+// DO THIS (Safe):
+var sql = "SELECT * FROM Users WHERE Email = @Email";
+var user = connection.QueryFirstOrDefault<User>(sql, new { Email = userInput });
+```
 
