@@ -1,4 +1,5 @@
 # Dapper
+<img width="1024" height="1536" alt="dapper" src="https://github.com/user-attachments/assets/fcfc40d8-9d71-42ba-8a37-e3ffcd5917a0" />
 
 - **Dapper** is a lightweight **"Micro-ORM"** (Object-Relational Mapper) for .NET. Unlike full ORMs like Entity Framework (EF) Core, which generate SQL for you behind the scenes, Dapper takes a minimalist approach. 
 
