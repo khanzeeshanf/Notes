@@ -1,6 +1,7 @@
 ## What is Redis?
 Redis (Remote Dictionary Server) is an open-source, in-memory key-value data store used as a database, cache, and message broker.  
 It stores data in RAM instead of disk, making it extremely fast with sub-millisecond latency  
+<img width="1024" height="1536" alt="redis" src="https://github.com/user-attachments/assets/eec0b3fe-43e8-4178-b720-031dd6ca4b7d" />
 
 Redis prevents data loss from system crashes or restarts by writing its in-memory data to non-volatile storage (like SSDs/HDDs) using persistence options.  
 Without these enabled, all volatile data in RAM is indeed lost  
