@@ -4,6 +4,7 @@ Entity Framework (EF) is Microsoft's Object-Relational Mapper (ORM) for .NET
 It enables developers to work with databases using .NET objects instead of writing raw SQL.
 
 `EF Core is the modern, lightweight, cross-platform, open-source version of EF designed for .NET Core/.NET 5`
+<img width="1024" height="1536" alt="EF" src="https://github.com/user-attachments/assets/d3cf7da4-83be-4ada-9cb8-e04d60130849" />
 
 why we use it
 | Benefit               | Explanation                                                                                |
