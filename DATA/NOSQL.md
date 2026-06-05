@@ -1,5 +1,6 @@
 # NoSQL 
 NoSQLdatabases are designed to manage large amounts of structured, semi-structured, and unstructured data with flexible schemas and high scalability.
+<img width="1408" height="768" alt="nosql" src="https://github.com/user-attachments/assets/63698c65-576c-4cce-99f9-06dfb16ec8cc" />
 
 - Do not rely on fixed tables or predefined schemas.
 - Support flexible data models for diverse data types.
