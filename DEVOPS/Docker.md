@@ -1,6 +1,7 @@
 # What is Docker?
 - Docker is a platform designed to help developers build, share, and run container applications. We handle the tedious setup, so you can focus on the code
 - It packages software into standardized units called containers that include everything the application needs to run: libraries, system tools, code, and runtime
+<img width="1024" height="1536" alt="Docker" src="https://github.com/user-attachments/assets/e036a6c4-c6dd-45b1-8eee-fa1636287e28" />
 
 - Docker is an OS‑level virtualization (or containerization) platform, which allows applications to share the host OS kernel instead of running a separate guest OS like in traditional virtualization.
 
