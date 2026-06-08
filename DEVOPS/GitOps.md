@@ -1,4 +1,5 @@
 # What is “version control”?
+<img width="1024" height="1536" alt="GIT" src="https://github.com/user-attachments/assets/73ec9871-932e-49d1-b37a-1b1fd7aa20ec" />
 
 Version control is a system that keeps history of changes to files (usually code) over time so you can:
 
