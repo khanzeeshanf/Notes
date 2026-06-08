@@ -1,4 +1,7 @@
 # What is “version control”?
+
+`pull vs fetch : The fundamental difference is that git pull downloads remote changes and immediately merges them into your current local branch, whereas git fetch only downloads those changes to your local database without altering your working file`
+
 <img width="1024" height="1536" alt="GIT" src="https://github.com/user-attachments/assets/73ec9871-932e-49d1-b37a-1b1fd7aa20ec" />
 
 Version control is a system that keeps history of changes to files (usually code) over time so you can:
