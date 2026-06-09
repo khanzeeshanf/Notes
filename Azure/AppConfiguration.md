@@ -4,6 +4,7 @@ Azure App Configuration is a centralized service for managing application settin
 Think of it as a cloud-based key-value store where you store configuration data (settings, flags, features) instead of in code or local files.
 
 `Key point: It's NOT for secrets — use Key Vault for secrets/passwords. App Configuration is for non-sensitive settings.`
+<img width="1024" height="1536" alt="Azure App Configuration" src="https://github.com/user-attachments/assets/05b1eeff-9db1-482d-a5c5-89058b919862" />
 
 ## Is App Configuration Free?
 No, it's not free, but it has a free tier for testing:
