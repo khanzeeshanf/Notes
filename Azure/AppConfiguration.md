@@ -95,3 +95,85 @@ Why
 │  └── Actual Value = "Server=myserver..." (THE CONNECTION STRING)│
 │                                                               │
 └────────────────────────────────────────────────────────────--┘
+
+C# exaample
+add package
+```
+dotnet add package Microsoft.Azure.AppConfiguration.AspNetCore
+dotnet add package Azure.Identity
+```
+
+add connection string
+```
+dotnet user-secrets init
+dotnet user-secrets set Endpoints:AppConfiguration "<your-App-Configuration-endpoint>"
+```
+
+add in Program.cs
+```
+var builder = WebApplication.CreateBuilder(args); 
+
+// Retrieve the endpoint
+string endpoint = builder.Configuration.GetValue<string>("Endpoints:AppConfiguration")
+    ?? throw new InvalidOperationException("The setting `Endpoints:AppConfiguration` was not found.");
+
+// Load configuration from Azure App Configuration 
+builder.Configuration.AddAzureAppConfiguration(options =>
+{
+    options.Connect(new Uri(endpoint), new DefaultAzureCredential());
+});
+
+// The rest of existing code in program.cs
+// ... ...
+```
+
+Add a Settings.cs file at the root of your project directory. It defines a strongly typed Settings class for the configuration you're going to use. Replace the namespace with the name of your project.
+
+```
+namespace TestAppConfig
+{
+    public class Settings
+    {
+        public string BackgroundColor { get; set; }
+        public long FontSize { get; set; }
+        public string FontColor { get; set; }
+        public string Message { get; set; }
+    }
+}
+```
+
+Bind the TestApp:Settings 
+
+```
+using TestAppConfig;
+
+// Existing code in Program.cs
+// ... ...
+
+builder.Services.AddRazorPages();
+
+// Bind configuration "TestApp:Settings" section to the Settings object
+builder.Services.Configure<Settings>(builder.Configuration.GetSection("TestApp:Settings"));
+
+var app = builder.Build();
+
+// The rest of existing code in program.cs
+// ... ...
+
+```
+
+in modeld
+```
+public class IndexModel : PageModel
+{
+    private readonly ILogger<IndexModel> _logger;
+
+    public Settings Settings { get; }
+
+    public IndexModel(IOptionsSnapshot<Settings> options, ILogger<IndexModel> logger)
+    {
+        Settings = options.Value;
+        _logger = logger;
+    }
+}
+```
