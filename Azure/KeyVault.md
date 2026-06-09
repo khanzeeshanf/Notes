@@ -4,6 +4,10 @@ It's backed by `Hardware Security Modules (HSM)` and provides centralized manage
 
 Key Vault is not just a storage — it's a `cryptographic control plane` that controls how secrets, keys, and certificates are used. Most importantly, keys never leave the vault.
 
+<img width="1024" height="1536" alt="Azure Key Vault" src="https://github.com/user-attachments/assets/a13b747e-1ab7-4fe1-a962-da8adef042d7" />
+
+
+
 ## What Type of Data Do We Store in Key Vault?
 You can store three main types of data:
 
