@@ -1,6 +1,7 @@
 # Azure Queue Storage: Reference Notes
 
 ## Overview & Architecture
+<img width="1024" height="1536" alt="StorageQueue" src="https://github.com/user-attachments/assets/386dcbd7-3198-42d8-b664-a781805cb09a" />
 
 Azure Queue Storage is a service designed for storing and processing large numbers of messages. It exists as a sub-service within an **Azure Storage Account**. If you already use Azure Blob Storage, you automatically have access to Queue Storage.
 
