@@ -5,6 +5,7 @@
 **Azure Files** is a fully managed cloud file share service accessible via industry-standard protocols like **SMB (Server Message Block)**, **NFS (Network File System)**, and **HTTP**.
 
 As a sub-service of an **Azure Storage Account**, Azure Files automatically inherits all core platform features, including high availability, built-in security, data redundancy, and global scalability.
+<img width="1024" height="1536" alt="Storage file share" src="https://github.com/user-attachments/assets/16cd6906-7a7c-4584-b54e-555f22efa8c8" />
 
 ---
 
