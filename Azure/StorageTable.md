@@ -3,6 +3,7 @@
 ## 1. Overview & Architecture
 
 **Azure Table Storage** is a highly scalable, schema-less NoSQL key-value/attribute store optimized for large-scale, unstructured datasets. It operates as a budget-friendly managed sub-service within an Azure Storage Account.
+<img width="1024" height="1536" alt="Storage table" src="https://github.com/user-attachments/assets/4e01c199-9fc7-4949-abbc-62dbe6fb9a2b" />
 
 ### Structural Hierarchy
 
