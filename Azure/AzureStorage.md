@@ -2,6 +2,7 @@
 
 ## Introduction
 In this session, we explore the core storage services available in Microsoft Azure, focusing on options for unstructured and semi-structured data.
+<img width="1024" height="1536" alt="Azure storage service-and blob" src="https://github.com/user-attachments/assets/cb8281a1-892f-446c-9399-522abc58c862" />
 
 ## Data Classification
 To understand storage, we first classify data into three categories:
