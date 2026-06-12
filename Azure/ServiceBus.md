@@ -3,6 +3,7 @@
 # Introduction to Azure Service Bus Messaging - Azure Service Bus | Microsoft Learn
 
 Azure Service Bus is a fully managed enterprise message broker with message queues and publish-subscribe topics. Use Service Bus to decouple applications and services from each other. It provides the following benefits:
+<img width="1024" height="1536" alt="ServiceBus1" src="https://github.com/user-attachments/assets/395e3780-4f97-4550-959c-23f684ddd10f" />
 
 - Load-balances work across competing workers
 - Safely routes and transfers data and control across service and application boundaries
