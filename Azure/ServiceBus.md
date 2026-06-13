@@ -5,6 +5,9 @@
 Azure Service Bus is a fully managed enterprise message broker with message queues and publish-subscribe topics. Use Service Bus to decouple applications and services from each other. It provides the following benefits:
 <img width="1024" height="1536" alt="ServiceBus1" src="https://github.com/user-attachments/assets/395e3780-4f97-4550-959c-23f684ddd10f" />
 
+
+<img width="1122" height="1402" alt="Service Bus 2" src="https://github.com/user-attachments/assets/019c815a-c4c3-4821-8f21-1a133323aaf4" />
+
 - Load-balances work across competing workers
 - Safely routes and transfers data and control across service and application boundaries
 - Coordinates transactional work that requires a high degree of reliability
@@ -153,5 +156,257 @@ Fully supported Service Bus client libraries are available via the Azure SDK.
 - [Azure Service Bus libraries for Python](/en-us/python/api/overview/azure/servicebus?preserve-view=true)
 
 [Azure Service Bus' primary protocol is AMQP 1.0](service-bus-amqp-overview) and it can be used from any AMQP 1.0 compliant protocol client. Several open-source AMQP clients have samples that explicitly demonstrate Service Bus interoperability. Review the [AMQP 1.0 protocol guide](service-bus-amqp-protocol-guide) to understand how to use Service Bus features with AMQP 1.0 clients directly.
+
+
+# Storage queues and Service Bus queues - compared and contrasted
+
+---
+layout: Conceptual
+title: Compare Azure Storage queues and Service Bus queues - Azure Service Bus | Microsoft Learn
+canonicalUrl: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted
+breadcrumb_path: /azure/bread/toc.json
+feedback_help_link_url: https://learn.microsoft.com/answers/tags/73/azure-service-bus/
+feedback_help_link_type: get-help-at-qna
+feedback_product_url: https://feedback.azure.com/d365community/forum/7c0a897d-2125-ec11-b6e6-000d3a4f0f84
+feedback_system: Standard
+permissioned-type: public
+recommendations: true
+recommendation_types:
+- Training
+- Certification
+uhfHeaderId: azure
+ms.suite: office
+adobe-target: true
+author: spelluru
+learn_banner_products:
+- azure
+ms.author: spelluru
+ms.service: azure-service-bus
+description: Compare Azure Storage queues and Service Bus queues to determine the best fit for your application. Learn about their features, use cases, and differences.
+ms.topic: article
+ms.date: 2026-02-05T00:00:00.0000000Z
+locale: en-us
+document_id: afed582b-fb3f-30b3-b119-6c4a9218bf34
+document_version_independent_id: d4cf3473-21c1-2409-e7ac-9ad93fbc5895
+updated_at: 2026-02-24T23:11:00.0000000Z
+original_content_git_url: https://github.com/MicrosoftDocs/azure-docs-pr/blob/live/articles/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted.md
+gitcommit: https://github.com/MicrosoftDocs/azure-docs-pr/blob/4fd886e2f08810822dd60a0be747b2d1524acd7e/articles/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted.md
+git_commit_id: 4fd886e2f08810822dd60a0be747b2d1524acd7e
+site_name: Docs
+depot_name: Azure.azure-documents
+page_type: conceptual
+toc_rel: toc.json
+pdf_url_template: https://learn.microsoft.com/pdfstore/en-us/Azure.azure-documents/{branchName}{pdfName}
+word_count: 3123
+asset_id: service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted
+moniker_range_name: 
+monikers: []
+item_type: Content
+source_path: articles/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted.md
+cmProducts:
+- https://authoring-docs-microsoft.poolparty.biz/devrel/de8ce683-cbe1-461b-bae7-77db0888ec6d
+- https://authoring-docs-microsoft.poolparty.biz/devrel/68ec7f3a-2bc6-459f-b959-19beb729907d
+- https://authoring-docs-microsoft.poolparty.biz/devrel/2d774b87-7dcb-40bf-a0b9-5a7a9efff0d1
+spProducts:
+- https://authoring-docs-microsoft.poolparty.biz/devrel/a06cf482-4ca9-4582-a142-bcf842258d42
+- https://authoring-docs-microsoft.poolparty.biz/devrel/90370425-aca4-4a39-9533-d52e5e002a5d
+- https://authoring-docs-microsoft.poolparty.biz/devrel/89dc5f37-0e4e-4b05-ad87-5fcd2b941a8a
+platformId: a0192f8c-ebd7-4056-3b7b-9bfe9ca6ffa9
+---
+
+# Compare Azure Storage queues and Service Bus queues - Azure Service Bus | Microsoft Learn
+
+This article analyzes the differences and similarities between the two types of queues offered by Microsoft Azure: Storage queues and Service Bus queues. By using this information, you can make a more informed decision about which solution best meets your needs.
+
+## Introduction
+
+Azure supports two types of queue mechanisms: **Storage queues** and **Service Bus queues**.
+
+**Storage queues** are part of the [Azure Storage](https://azure.microsoft.com/services/storage/) infrastructure. They allow you to store large numbers of messages. You access messages from anywhere in the world via authenticated calls using HTTP or HTTPS. A queue message can be up to 64 KB in size. A queue might contain millions of messages, up to the total capacity limit of a storage account. Queues are commonly used to create a backlog of work to process asynchronously. For more information, see [What are Azure Storage queues](../storage/queues/storage-queues-introduction).
+
+**Service Bus queues** are part of a broader [Azure messaging](https://azure.microsoft.com/services/service-bus/) infrastructure that supports queuing, publish/subscribe, and more advanced integration patterns. They're designed to integrate applications or application components that might span multiple communication protocols, data contracts, trust domains, or network environments. For more information about Service Bus queues, topics, and subscriptions, see the [Service Bus queues, topics, and subscriptions](service-bus-queues-topics-subscriptions).
+
+## Technology selection considerations
+
+Storage queues and Service Bus queues have a slightly different feature set. You can choose either one or both, depending on the needs of your particular solution.
+
+When determining which queuing technology fits the purpose of a given solution, solution architects and developers should consider these recommendations.
+
+### Consider using Storage queues
+
+As a solution architect or developer, **consider using Storage queues** when:
+
+- Your application must store over 80 gigabytes of messages in a queue.
+- Your application wants to track progress for processing a message in the queue. This feature is useful if the worker processing a message crashes. Another worker can then use that information to continue from where the prior worker left off.
+- You require server side logs of all of the transactions executed against your queues.
+
+### Consider using Service Bus queues
+
+As a solution architect or developer, **consider using Service Bus queues** when:
+
+- Your solution needs to receive messages without having to poll the queue. By using Service Bus, you can achieve this goal by using a long-polling receive operation with the TCP-based protocols that Service Bus supports.
+- Your solution requires the queue to provide a guaranteed first-in-first-out (FIFO) ordered delivery.
+- Your solution needs to support automatic duplicate detection.
+- You want your application to process messages as parallel long-running streams (messages are associated with a stream using the **session ID** property on the message). In this model, each node in the consuming application competes for streams, as opposed to messages. When a stream is given to a consuming node, the node can examine the state of the application stream state using transactions.
+- Your solution requires transactional behavior and atomicity when sending or receiving multiple messages from a queue.
+- Your application handles messages that can exceed 64 KB but won't likely approach the 256 KB or 1 MB limit, depending on the chosen [service tier](service-bus-premium-messaging) (although Service Bus queues can [handle messages up to 100 MB](service-bus-premium-messaging#large-messages-support)).
+- You need to provide a role-based access model to the queues, and different rights and permissions for senders and receivers. For more information, see the following articles:
+    - [Authenticate with managed identities](service-bus-managed-service-identity)
+    - [Authenticate from an application](authenticate-application)
+- Your queue size doesn't grow larger than 80 GB.
+- You want to use the AMQP 1.0 standards-based messaging protocol. For more information about AMQP, see [Service Bus AMQP Overview](service-bus-amqp-overview).
+- You envision an eventual migration from queue-based point-to-point communication to a publish-subscribe messaging pattern. This pattern enables integration of additional receivers (subscribers). Each receiver receives independent copies of either some or all messages sent to the queue.
+- Your messaging solution needs to support the "At-Most-Once" and the "At-Least-Once" delivery guarantees without the need for you to build the additional infrastructure components.
+- Your solution needs to publish and consume batches of messages.
+
+## Compare Storage queues and Service Bus queues
+
+The tables in the following sections provide a logical grouping of queue features. They let you compare, at a glance, the capabilities available in both Azure Storage queues and Service Bus queues.
+
+## Foundational capabilities
+
+This section compares some of the fundamental queuing capabilities provided by Storage queues and Service Bus queues.
+
+| Comparison Criteria | Storage queues | Service Bus queues |
+| --- | --- | --- |
+| Ordering guarantee | No For more information, see the first note in the Additional Information section. | Yes - First-In-First-Out (FIFO)(by using [message sessions](message-sessions)) |
+| Delivery guarantee | At-Least-Once | At-Least-Once (using PeekLock receive mode. It's the default) At-Most-Once (using ReceiveAndDelete receive mode)  Learn more about various [Receive modes](service-bus-queues-topics-subscriptions#receive-modes) |
+| Atomic operation support | No | Yes |
+| Receive behavior | Nonblocking(completes immediately if no new message is found) | Blocking with or without a time-out(offers long polling, or the ["Comet technique"](https://go.microsoft.com/fwlink/?LinkId=613759))Nonblocking(using .NET managed API only) |
+| Push-style API | No | YesOur .NET, Java, JavaScript, and Go SDKs provide push-style API. |
+| Receive mode | Peek & Lease | Peek & LockReceive & Delete |
+| Exclusive access mode | Lease-based | Lock-based |
+| Lease/Lock duration | 30 seconds (default)7 days (maximum) (You can renew or release a message lease using the [UpdateMessage](/en-us/dotnet/api/microsoft.azure.storage.queue.cloudqueue.updatemessage) API.) | 30 seconds (default)You can renew the message lock for the same lock duration each time manually or use the automatic lock renewal feature where the client manages lock renewal for you. |
+| Lease/Lock precision | Message levelEach message can have a different time-out value, which you can then update as needed while processing the message, by using the [UpdateMessage](/en-us/dotnet/api/microsoft.azure.storage.queue.cloudqueue.updatemessage) API. | Queue level(each queue has a lock precision applied to all of its messages, but the lock can be renewed as described in the previous row) |
+| Batched receive | Yes(explicitly specifying message count when retrieving messages, up to a maximum of 32 messages) | Yes(implicitly enabling a prefetch property or explicitly by using transactions) |
+| Batched send | No | Yes(by using transactions or client-side batching) |
+
+### Additional information
+
+- Messages in Storage queues are typically first-in-first-out, but sometimes they can be out of order. For example, when the visibility timeout duration of a message expires because a client application crashed while processing a message. When the visibility timeout expires, the message becomes visible again on the queue for another worker to dequeue it. At that point, the newly visible message might be placed in the queue to be dequeued again.
+- The guaranteed FIFO pattern in Service Bus queues requires the use of messaging sessions. If the application crashes while it's processing a message received in the **Peek & Lock** mode, the next time a queue receiver accepts a messaging session, it starts with the failed message after the session's lock duration expires.
+- Storage queues are designed to support standard queuing scenarios, such as the following ones:
+    - Decoupling application components to increase scalability and tolerance for failures
+    - Load leveling
+    - Building process workflows.
+- You can avoid inconsistencies regarding message handling in the context of Service Bus sessions by using session state to store the application's state relative to the progress of handling the session's message sequence, and by using transactions around settling received messages and updating the session state. This kind of consistency feature is sometimes labeled *exactly once processing* in other vendor's products. Any transaction failures cause messages to be redelivered and that's why the term isn't exactly adequate.
+- Storage queues provide a uniform and consistent programming model across queues, tables, and BLOBs – both for developers and for operations teams.
+- Service Bus queues provide support for local transactions in the context of a single queue.
+- The **Receive and Delete** mode supported by Service Bus provides the ability to reduce the messaging operation count (and associated cost) in exchange for lowered delivery assurance.
+- Storage queues provide leases with the ability to extend the leases for messages. This feature allows the worker processes to maintain short leases on messages. If a worker crashes, another worker can quickly process the message. Also, a worker can extend the lease on a message if it needs to process it longer than the current lease time.
+- Storage queues offer a visibility timeout that you can set upon the enqueuing or dequeuing of a message. Also, you can update a message with different lease values at run-time, and update different values across messages in the same queue. Service Bus lock timeouts are defined in the queue metadata. However, you can renew the message lock for the pre-defined lock duration manually or use the automatic lock renewal feature where the client manages lock renewal for you.
+- The maximum timeout for a blocking receive operation in Service Bus queues is 24 days. However, REST-based timeouts have a maximum value of 55 seconds.
+- Client-side batching provided by Service Bus enables a queue client to batch multiple messages into a single send operation. Batching is only available for asynchronous send operations.
+- Features such as the 200-TB ceiling of Storage queues (more when you virtualize accounts) and unlimited queues make it an ideal platform for SaaS providers.
+- Storage queues provide a flexible and performant delegated access control mechanism.
+
+## Advanced capabilities
+
+This section compares advanced capabilities provided by Storage queues and Service Bus queues.
+
+| Comparison Criteria | Storage queues | Service Bus queues |
+| --- | --- | --- |
+| Scheduled delivery | Yes | Yes |
+| Automatic dead lettering | No | Yes |
+| Increasing queue time-to-live value | Yes(via in-place update of visibility time-out) | Yes(provided via a dedicated API function) |
+| Poison message support | Yes | Yes |
+| In-place update | Yes | Yes |
+| Server-side transaction log | Yes | No |
+| Storage metrics | YesMinute Metrics provides real-time metrics for availability, TPS, API call counts, error counts, and more. They're all in real time, aggregated per minute, and reported within a few minutes from what just happened in production. For more information, see [About Storage Analytics Metrics](/en-us/rest/api/storageservices/fileservices/About-Storage-Analytics-Metrics). | YesFor information about metrics supported by Azure Service Bus, see [Message metrics](monitor-service-bus-reference#message-metrics). |
+| State management | No | Yes (Active, Disabled, SendDisabled, ReceiveDisabled. For details on these states, see [Queue status](entity-suspend#queue-status)) |
+| Message autoforwarding | No | Yes |
+| Purge queue function | Yes | [Yes](/en-us/azure/service-bus-messaging/batch-delete) |
+| Message groups | No | Yes(by using messaging sessions) |
+| Application state per message group | No | Yes |
+| Duplicate detection | No | Yes(configurable on the sender side) |
+| Browsing message groups | No | Yes |
+| Fetching message sessions by ID | No | Yes |
+
+### Additional information
+
+- Both queuing technologies enable a message to be scheduled for delivery at a later time.
+- Queue autoforwarding enables thousands of queues to autoforward their messages to a single queue, from which the receiving application consumes the message. You can use this mechanism to achieve security, control flow, and isolate storage between each message publisher.
+- Storage queues provide support for updating message content. You can use this functionality for persisting state information and incremental progress updates into the message so that it can be processed from the last known checkpoint, instead of starting from scratch. By using Service Bus queues, you can enable the same scenario by using message sessions. For more information, see [Message session state](message-sessions#message-session-state).
+- Service Bus queues support [dead lettering](service-bus-dead-letter-queues). It can be useful for isolating messages that meet the following criteria:
+    - Messages can't be processed successfully by the receiving application.
+    - Messages can't reach their destination because of an expired time-to-live (TTL) property. The TTL value specifies how long a message remains in the queue. With Service Bus, the message moves to a special queue called $DeadLetterQueue when the TTL period expires.
+- To find "poison" messages in Storage queues, when dequeuing a message the application examines the [DequeueCount](/en-us/dotnet/api/microsoft.azure.storage.queue.cloudqueuemessage.dequeuecount) property of the message. If **DequeueCount** is greater than a given threshold, the application moves the message to an application-defined "dead letter" queue.
+- Storage queues enable you to obtain a detailed log of all of the transactions executed against the queue, and aggregated metrics. Both of these options are useful for debugging and understanding how your application uses Storage queues. They're also useful for performance-tuning your application and reducing the costs of using queues.
+- [Message sessions](message-sessions) supported by Service Bus enable messages that belong to a logical group to be associated with a receiver. It creates a session-like affinity between messages and their respective receivers. You can enable this advanced functionality in Service Bus by setting the session ID property on a message. Receivers can then listen on a specific session ID and receive messages that share the specified session identifier.
+- The duplication detection feature of Service Bus queues automatically removes duplicate messages sent to a queue or topic, based on the value of the message ID property.
+
+## Capacity and quotas
+
+This section compares Storage queues and Service Bus queues from the perspective of [capacity and quotas](service-bus-quotas) that might apply.
+
+| Comparison Criteria | Storage queues | Service Bus queues |
+| --- | --- | --- |
+| Maximum queue size | 5 PiB(limited to a [single storage account capacity](../storage/common/storage-introduction#queue-storage)) | 1 GB to 80 GB(Premium or Standard tier with partitioning) |
+| Maximum message size | 64 KB(48 KB when using Base 64 encoding)Azure supports large messages by combining queues and blobs – at which point you can enqueue up to 200 GB for a single item. | 256 KB, 1 MB, or 100 MB(including both header and body, maximum header size: 64 KB).Depends on the [service tier](service-bus-premium-messaging). |
+| Maximum message TTL | Infinite (api-version 2017-07-27 or later) | TimeSpan.MaxValue |
+| Maximum number of queues | Unlimited | 10,000 (Standard tier)1000 / Messaging Unit (Premium tier)(per service namespace) |
+| Maximum number of concurrent clients | Unlimited | 5,000 |
+
+### Additional information
+
+- Service Bus enforces queue size limits. The maximum queue size is specified when creating a queue. It can be between 1 GB and 80 GB. If the queue's size reaches this limit, Service Bus rejects additional incoming messages and the caller receives an exception. For more information about quotas in Service Bus, see [Service Bus Quotas](service-bus-quotas).
+- In the Standard messaging tier, you can create Service Bus queues and topics in 1 (default), 2, 3, 4, or 5-GB sizes. When you enable partitioning in the Standard tier, Service Bus creates 16 copies (16 partitions) of the entity, each of the same size specified. As such, if you create a queue that's 5 GB in size, with 16 partitions the maximum queue size becomes (5 \* 16) = 80 GB. You can see the maximum size of your partitioned queue or topic in the [Azure portal](https://portal.azure.com).
+- With Storage queues, if the content of the message isn't XML-safe, then it must be **Base64** encoded. If you **Base64**-encode the message, the user payload can be up to 48 KB, instead of 64 KB.
+- With Service Bus queues, each message stored in a queue is composed of two parts: a header and a body. The total size of the message can't exceed the maximum message size supported by the service tier.
+- When clients communicate with Service Bus queues over the TCP protocol, the maximum number of concurrent connections to a single Service Bus queue is limited to 100. This number is shared between senders and receivers. If this quota is reached, requests for additional connections will be rejected and an exception will be received by the calling code. This limit isn't imposed on clients connecting to the queues using REST-based API.
+- To scale beyond 10,000 queues with Service Bus Standard tier or 1000 queues/Messaging Unit with Service Bus Premium tier, you can also create additional namespaces using the [Azure portal](https://portal.azure.com).
+
+## Management and operations
+
+This section compares the management features provided by Storage queues and Service Bus queues.
+
+| Comparison Criteria | Storage queues | Service Bus queues |
+| --- | --- | --- |
+| Management protocol | REST over HTTP/HTTPS | REST over HTTPS |
+| Runtime protocol | REST over HTTP/HTTPS | REST over HTTPSAMQP 1.0 Standard (TCP with TLS) |
+| .NET API | Yes(.NET Storage Client API) | Yes(.NET Service Bus API) |
+| Native C++ | Yes | Yes |
+| Java API | Yes | Yes |
+| PHP API | Yes | Yes |
+| Node.js API | Yes | Yes |
+| Arbitrary metadata support | Yes | No |
+| Queue naming rules | Up to 63 characters long(Letters in a queue name must be lowercase.) | Up to 260 characters long (Queue paths and names are case-insensitive.) |
+| Get queue length function | Yes(Approximate value if messages expire beyond the TTL without being deleted.) | Yes(Exact, point-in-time value.) |
+| Peek function | Yes | Yes |
+
+### Additional information
+
+- Storage queues support arbitrary attributes that you can apply to the queue description as name/value pairs.
+- Both queue technologies offer the ability to peek a message without locking it, which can be useful when implementing a queue explorer or browser tool.
+- The Service Bus .NET brokered messaging APIs use full-duplex TCP connections for better performance compared to REST over HTTP, and they support the AMQP 1.0 standard protocol.
+- Storage queue names can be 3-63 characters long and can contain lowercase letters, numbers, and hyphens. For more information, see [Naming Queues and Metadata](/en-us/rest/api/storageservices/fileservices/Naming-Queues-and-Metadata).
+- Service Bus queue names can be up to 260 characters long and have less restrictive naming rules. Service Bus queue names can contain letters, numbers, periods, hyphens, and underscores.
+
+## Authentication and authorization
+
+This section discusses the authentication and authorization features supported by Storage queues and Service Bus queues.
+
+| Comparison Criteria | Storage queues | Service Bus queues |
+| --- | --- | --- |
+| Authentication | [Symmetric key](../storage/common/storage-account-keys-manage) and [Role-based access control (RBAC)](../storage/queues/assign-azure-role-data-access) | [Symmetric key](service-bus-authentication-and-authorization#shared-access-signature) and [Role-based access control (RBAC)](service-bus-authentication-and-authorization#microsoft-entra-id) |
+| Identity provider federation | Yes | Yes |
+
+### Additional information
+
+- Every request to either of the queuing technologies must be authenticated. Public queues with anonymous access aren't supported.
+- By using shared access signature (SAS) authentication, you can create a shared access authorization rule on a queue that can give users a write-only, read-only, or full access. For more information, see [Azure Storage - SAS authentication](../storage/common/storage-sas-overview) and [Azure Service Bus - SAS authentication](service-bus-sas).
+- Both queues support authorizing access by using Microsoft Entra ID. Authorizing users or applications by using an OAuth 2.0 token returned by Microsoft Entra ID provides superior security and ease of use over shared access signatures (SAS). When you use Microsoft Entra ID, there's no need to store the tokens in your code and risk potential security vulnerabilities. For more information, see [Azure Storage - Microsoft Entra authentication](../storage/queues/assign-azure-role-data-access) and [Azure Service Bus - Microsoft Entra authentication](service-bus-authentication-and-authorization#microsoft-entra-id).
+
+## Conclusion
+
+By understanding the two technologies, you can make a more informed decision about which queue technology to use and when. The decision on when to use Storage queues or Service Bus queues depends on many factors. These factors depend heavily on the individual needs of your application and its architecture.
+
+You might prefer to choose Storage queues for reasons such as the following ones:
+
+- Your application already uses the core capabilities of Microsoft Azure
+- You require basic communication and messaging between services
+- You need queues that can be larger than 80 GB in size
+
+Service Bus queues provide many advanced features such as the following ones. So, they might be a preferred choice if you're building a hybrid application or if your application otherwise requires these features.
 
 
