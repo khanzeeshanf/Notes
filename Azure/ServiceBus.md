@@ -1,4 +1,4 @@
-<img width="1024" height="1536" alt="Service Bus 3" src="https://github.com/user-attachments/assets/912b8eed-0fe4-4ac5-90cc-915c1619def3" />
+
 
 # Introduction to Azure Service Bus Messaging - Azure Service Bus | Microsoft Learn
 
