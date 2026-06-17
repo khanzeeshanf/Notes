@@ -1,6 +1,7 @@
 # Microservices
 Microservices means building one application as a set of small, autonomous services, where each service owns a specific business capability, runs in its own process, and can be deployed independently.
 
+<img width="1024" height="1536" alt="Microservices" src="https://github.com/user-attachments/assets/5473d470-34e0-41ac-8f10-e4feaea79be0" />
 
 Monolithic Architecture 
 A monolith is an application built as a single, unified codebase, deployed and scaled as one component.
