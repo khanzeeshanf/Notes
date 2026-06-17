@@ -159,4 +159,27 @@ A logging agent that collects logs and forwards to Azure Monitor / Log Analytics
 A metrics collector that exposes Prometheus-style metrics
 
 
+## Microservice Example with azure
 
+
+Core Architecture Components
+1. Front-End (UI)
+Customer Website: Built using Angular, this is the interface where users upload documents and provide personal information.
+Admin UI: A separate portal restricted to company employees for reviewing, approving, or rejecting loan applications.
+2. Microservices (Web APIs)
+The system is broken down into independent services, each adhering to the Single Responsibility Principle:
+
+Collection API: Responsible for ingesting initial customer data.
+Validation API: Handles data and document verification.
+Verification API: Manages final background checks (credit scores, tax reports, defaulter status).
+3. Data Storage & Security
+Azure SQL Database: Used for storing structured relational data. While microservices typically have their own databases, a shared database can be used based on specific requirements.
+Azure Blob Storage: Dedicated to storing non-relational files, such as customer-uploaded documents (e.g., JPG images).
+Azure Key Vault: Centralized storage for sensitive information like database connection strings and passwords. This prevents developers from accessing hardcoded secrets in configuration files.
+4. Communication & Orchestration
+Azure Service Bus: Acts as the message broker enabling asynchronous communication between APIs. It uses the Pub-Sub (Publish/Subscribe) model to pass data/events between services without tight coupling.
+API Management (APIM): Acts as an API Gateway, providing a centralized authentication layer and security for all internal APIs.
+Key Design Benefits
+Fault Isolation: If one API fails, it does not necessarily crash the entire system.
+Independent Scaling & Deployment: Updates, bug fixes, or enhancements to one service do not require the entire application to be taken offline.
+Improved Maintainability: By decoupling services, teams can work on different functional areas without stepping on each other's toes.
