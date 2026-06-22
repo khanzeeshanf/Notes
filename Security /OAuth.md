@@ -5,6 +5,7 @@ OAuth is an open-standard authorization protocol that allows applications to acc
 `allows you to authorize one app or service to sign in to another without divulging private information, such as passwords. `
 
 It enables secure delegated access, commonly seen in “Login with Google/Facebook” features.
+<img width="1024" height="1536" alt="OAuth" src="https://github.com/user-attachments/assets/325b6be7-3b61-4b69-b340-f54c46c20b5e" />
 
 - [ ] Prevents sharing passwords with third-party apps.
 - [ ] Uses access tokens issued by an authorization server.
