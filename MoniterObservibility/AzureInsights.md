@@ -3,6 +3,7 @@
 ---
 
 # Azure Application Insights
+<img width="1024" height="1536" alt="azureinsite" src="https://github.com/user-attachments/assets/59dbdd4d-8d5a-4579-b952-7c64b9900d5f" />
 
 ## Definition
 
