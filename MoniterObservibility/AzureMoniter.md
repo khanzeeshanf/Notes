@@ -1,6 +1,6 @@
 # Azure Monitor Workbooks – Detailed Study Notes
 
-*Based on Microsoft Build 2025 Session by Vladimir Stefanovich*
+<img width="1024" height="1536" alt="azuremoniter" src="https://github.com/user-attachments/assets/9d21606f-fe3d-47b5-b755-605333f2bf2b" />
 
 ---
 
