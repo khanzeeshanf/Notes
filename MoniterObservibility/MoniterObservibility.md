@@ -1,4 +1,5 @@
 # Observability vs Monitoring
+<img width="1024" height="1536" alt="MoniterObservibility" src="https://github.com/user-attachments/assets/39a56543-d2dd-447f-ab90-188ecc12a9b8" />
 
 ## Why They Matter
 
