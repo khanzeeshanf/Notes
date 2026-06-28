@@ -1,6 +1,7 @@
 # Azure Event Hub vs Event Grid - Detailed Study Notes
 
 ---
+<img width="1024" height="1536" alt="ChatGPT Image Jun 28, 2026, 05_14_27 PM" src="https://github.com/user-attachments/assets/d211fda4-a198-4965-85e4-c06983b8d57d" />
 
 # Azure Event Hub vs Event Grid
 
