@@ -1,6 +1,7 @@
 # Study Notes: Azure Service Bus vs. Azure Event Hub
 
 ## Introduction & Core Concepts
+<img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/da178098-3999-46d3-98d8-df5bce2ad771" />
 
 Choosing between **Azure Service Bus** and **Azure Event Hub** is a critical architectural decision that impacts application speed, scalability, and cloud costs. While both are cloud messaging services, they serve entirely different purposes based on whether you are dealing with individual **transactions** or **streams of data**.
 
