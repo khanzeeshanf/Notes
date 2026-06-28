@@ -1,6 +1,7 @@
 
 # Apache Kafka 
 is an open-source distributed event streaming platform that can be used either as a message queue or as a stream processing system.   
+<img width="1024" height="1536" alt="Kafka" src="https://github.com/user-attachments/assets/153afde2-d89a-4939-ac7a-266a77521a73" />
 
 Kafka excels in delivering high performance, scalability, and durability. It's engineered to handle vast volumes of data in real-time, and when configured properly (with appropriate replication and acknowledgment settings), it can provide strong guarantees against message loss.   
 
