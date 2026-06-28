@@ -1,4 +1,14 @@
 # Azure Event Hubs – Detailed Study Notes (Part 1)
+<img width="1024" height="1536" alt="EventHub0" src="https://github.com/user-attachments/assets/eedd3d90-63d5-438c-afa3-fdf6dce148a7" />
+
+<img width="1122" height="1402" alt="EventHub1" src="https://github.com/user-attachments/assets/ee9edce4-66ef-4574-bddd-f78f1d966382" />
+
+<img width="1024" height="1536" alt="EventHub2" src="https://github.com/user-attachments/assets/1482b63b-63cf-48c1-8852-f244b19d73f7" />
+
+<img width="1024" height="1536" alt="EventHub3" src="https://github.com/user-attachments/assets/176715c6-dc44-4fb7-afa7-5e35742f2139" />
+
+<img width="1024" height="1536" alt="EventHub4" src="https://github.com/user-attachments/assets/3a166bad-ba4a-4cec-a450-4c5cc829c961" />
+
 
 ### Introduction, Architecture, Core Concepts, Producers, Partitions & Namespace
 
