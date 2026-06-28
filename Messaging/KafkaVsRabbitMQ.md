@@ -1,6 +1,7 @@
 # Kafka vs RabbitMQ - Detailed Study Notes
 
 ---
+<img width="1024" height="1536" alt="Kafka vs rebitmq" src="https://github.com/user-attachments/assets/3f490297-4b07-4223-bc8f-d1c2068d504d" />
 
 # Kafka vs RabbitMQ
 
