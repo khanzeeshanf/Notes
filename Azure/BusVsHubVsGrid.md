@@ -1,4 +1,5 @@
 Azure Event Grid, Event Hubs, and Service Bus are **not interchangeable**. In simple terms: Event Grid is for reacting to events, Event Hubs is for high-volume streaming, and Service Bus is for reliable business messaging/workflows. [learn.microsoft](https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services)
+<img width="1408" height="768" alt="Gemini_Generated_Image_4f3mxr4f3mxr4f3m" src="https://github.com/user-attachments/assets/98017f31-1bc6-4f85-8376-27382e389672" />
 
 ## Core difference
 
