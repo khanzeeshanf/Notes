@@ -1,6 +1,7 @@
 # Study Notes: Introduction to Azure Event Grid
 
 ---
+<img width="1408" height="768" alt="Gemini_Generated_Image_agxl3cagxl3cagxl" src="https://github.com/user-attachments/assets/1274c75e-05c2-43c1-8dc4-e8e5521afa00" />
 
 ## 1. Overview of Azure Event Grid
 
