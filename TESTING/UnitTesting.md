@@ -2,6 +2,7 @@
 
 ## What is Unit Testing?
 <img width="1024" height="1536" alt="ChatGPT Image Jun 30, 2026, 04_35_50 PM" src="https://github.com/user-attachments/assets/dbd49977-9e76-41d1-90b2-f0e60478a1a0" />
+<img width="1024" height="1536" alt="ChatGPT Image Jun 30, 2026, 04_49_59 PM" src="https://github.com/user-attachments/assets/2aa767dd-1422-435a-ba22-f1afdd0f26f9" />
 
 **Definition:** Unit Testing is a software testing technique where
 individual units (smallest testable methods/functions) are tested in
