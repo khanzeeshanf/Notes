@@ -1,6 +1,7 @@
 # C# Unit Testing - Complete Study Notes
 
 ## What is Unit Testing?
+<img width="1024" height="1536" alt="ChatGPT Image Jun 30, 2026, 04_35_50 PM" src="https://github.com/user-attachments/assets/dbd49977-9e76-41d1-90b2-f0e60478a1a0" />
 
 **Definition:** Unit Testing is a software testing technique where
 individual units (smallest testable methods/functions) are tested in
